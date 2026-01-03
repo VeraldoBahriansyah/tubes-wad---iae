@@ -1,6 +1,20 @@
 @extends('layouts.app')
-
 @section('content')
+    @if(session('success'))
+        <div class="mb-6 bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-3 rounded-xl flex items-center gap-3 shadow-sm" role="alert">
+            <div class="w-8 h-8 bg-emerald-100 rounded-full flex items-center justify-center flex-shrink-0">
+                <i class="ph ph-check-circle text-emerald-600 text-xl"></i>
+            </div>
+            <div>
+                <strong class="font-bold text-sm block">Success!</strong>
+                <span class="block text-sm">{{ session('success') }}</span>
+            </div>
+            <button onclick="this.parentElement.remove()" class="ml-auto text-emerald-500 hover:text-emerald-700">
+                <i class="ph ph-x text-lg"></i>
+            </button>
+        </div>
+    @endif
+    
     <div class="mb-6">
         <div class="flex items-center gap-2 text-sm text-gray-500 mb-2">
             <i class="ph ph-house"></i>

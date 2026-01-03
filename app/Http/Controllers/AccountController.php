@@ -63,7 +63,9 @@ class AccountController extends Controller
         ]);
         
 
-        return redirect()->route('accounts.index')->with('success', 'Akun berhasil ditambahkan');
+        return redirect()->route('accounts.index')
+                // Update this line below:
+                ->with('success', 'Congratulations! Your account has been successfully created.');
     }
 
     // 4. Show Detail Page
