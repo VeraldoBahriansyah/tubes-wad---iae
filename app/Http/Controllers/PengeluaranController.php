@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Account;
 use App\Models\Pengeluaran;
-use App\Models\Transaction;
+use App\Models\Transaction; //
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -13,7 +13,6 @@ class PengeluaranController extends Controller
 {
     private function uid(): int
     {
-        // kalau auth sudah ada -> ganti jadi auth()->id()
         return (int) (auth()->id() ?? 1);
     }
 
@@ -49,7 +48,7 @@ class PengeluaranController extends Controller
         $items = $query->get();
         $grouped = $items->groupBy(fn($x) => $x->tanggal->format('Y-m-d'));
 
-        // Summary bulan ini
+        // Summary Calculations
         $now = Carbon::now();
         $monthStart = $now->copy()->startOfMonth();
         $monthEnd = $now->copy()->endOfMonth();
@@ -75,13 +74,8 @@ class PengeluaranController extends Controller
             ->select('kategori')->distinct()->orderBy('kategori')->pluck('kategori');
 
         return view('pengeluaran.index', compact(
-            'grouped',
-            'akunList',
-            'kategoriList',
-            'totalBulanIni',
-            'jumlahTransaksi',
-            'rataHarian',
-            'kategoriTertinggi'
+            'grouped', 'akunList', 'kategoriList',
+            'totalBulanIni', 'jumlahTransaksi', 'rataHarian', 'kategoriTertinggi'
         ));
     }
 
@@ -89,26 +83,17 @@ class PengeluaranController extends Controller
     {
         $uid = $this->uid();
 
+        // [Integration] Get Accounts list so user can select which account to deduct from
         $akunList = Account::where('user_id', $uid)->orderBy('name')->get();
 
-        // versi awal (nanti bisa diambil dari tabel kategori)
         $kategoriList = [
-            'Makanan & Minuman',
-            'Transportasi',
-            'Tagihan & Utilitas',
-            'Kebutuhan Harian',
-            'Hiburan',
-            'Kesehatan',
-            'Pendidikan',
-            'Lainnya',
+            'Makanan & Minuman', 'Transportasi', 'Tagihan & Utilitas',
+            'Kebutuhan Harian', 'Hiburan', 'Kesehatan', 'Pendidikan', 'Lainnya',
         ];
 
         $metodeList = ['Tunai', 'Transfer', 'E-Wallet'];
 
-        // placeholder untuk integrasi Anggaran nanti
-        $budgetHint = null;
-
-        return view('pengeluaran.create', compact('akunList','kategoriList','metodeList','budgetHint'));
+        return view('pengeluaran.create', compact('akunList','kategoriList','metodeList'));
     }
 
     public function store(Request $request)
@@ -124,7 +109,7 @@ class PengeluaranController extends Controller
             'catatan'    => 'nullable|string|max:500',
         ]);
 
-        // pastikan akun milik user ini
+        // Ensure the account belongs to the user
         abort_unless(
             Account::where('id', $data['account_id'])->where('user_id', $uid)->exists(),
             403
@@ -133,17 +118,18 @@ class PengeluaranController extends Controller
         $data['user_id'] = $uid;
 
         DB::transaction(function () use ($data) {
-            $pengeluaran = Pengeluaran::create($data);
+            // 1. Save the Expense Record
+            Pengeluaran::create($data);
 
-            // update saldo akun (balance disimpan)
+            // 2. [INTEGRATION] Decrement the Balance (Kurangi Saldo)
             Account::where('id', $data['account_id'])
                 ->decrement('balance', (float)$data['nominal']);
 
-            // log transaksi biar "Transaksi Terakhir" kebaca dari Accounts page
+            // 3. [INTEGRATION] Log to Transactions (For "Transaksi Terakhir")
             Transaction::create([
                 'user_id'     => $data['user_id'],
                 'account_id'  => $data['account_id'],
-                'type'        => 'expense',
+                'type'        => 'expense', // Important: type must be 'expense'
                 'amount'      => (float)$data['nominal'],
                 'date'        => $data['tanggal'],
                 'description' => $data['catatan'] ?? $data['kategori'],
@@ -186,14 +172,8 @@ class PengeluaranController extends Controller
         $akunList = Account::where('user_id', $uid)->orderBy('name')->get();
 
         $kategoriList = [
-            'Makanan & Minuman',
-            'Transportasi',
-            'Tagihan & Utilitas',
-            'Kebutuhan Harian',
-            'Hiburan',
-            'Kesehatan',
-            'Pendidikan',
-            'Lainnya',
+            'Makanan & Minuman', 'Transportasi', 'Tagihan & Utilitas',
+            'Kebutuhan Harian', 'Hiburan', 'Kesehatan', 'Pendidikan', 'Lainnya',
         ];
 
         $metodeList = ['Tunai', 'Transfer', 'E-Wallet'];
@@ -226,26 +206,25 @@ class PengeluaranController extends Controller
         DB::transaction(function () use ($pengeluaran, $data, $oldNominal, $oldAccountId, $uid) {
             $pengeluaran->update($data);
 
-            // reconcile balance
+            // [INTEGRATION] Reconcile Balance (Adjust logic)
             if ($oldAccountId === (int)$data['account_id']) {
+                // If account is same, just adjust the difference
                 $diff = (float)$data['nominal'] - $oldNominal;
-                // expense naik => balance turun; expense turun => balance naik
                 Account::where('id', $oldAccountId)->decrement('balance', $diff);
             } else {
-                // balikin ke akun lama
+                // If account changed: Refund old account, Deduct new account
                 Account::where('id', $oldAccountId)->increment('balance', $oldNominal);
-                // kurangi akun baru
                 Account::where('id', (int)$data['account_id'])->decrement('balance', (float)$data['nominal']);
             }
 
-            // log transaksi edit (simple: append log baru)
+            // Log update (Optional: Create a new log for the correction)
             Transaction::create([
                 'user_id'     => $uid,
                 'account_id'  => (int)$data['account_id'],
                 'type'        => 'expense',
                 'amount'      => (float)$data['nominal'],
                 'date'        => $data['tanggal'],
-                'description' => $data['catatan'] ?? $data['kategori'],
+                'description' => 'Edit: ' . ($data['catatan'] ?? $data['kategori']),
             ]);
         });
 
@@ -259,17 +238,18 @@ class PengeluaranController extends Controller
         abort_if($pengeluaran->user_id !== $uid, 403);
 
         DB::transaction(function () use ($pengeluaran, $uid) {
-            // rollback balance (hapus expense => balance balik naik)
-            Account::where('id', $pengeluaran->account_id)->increment('balance', (float)$pengeluaran->nominal);
+            // [INTEGRATION] Rollback Balance (Refund the money back to account)
+            Account::where('id', $pengeluaran->account_id)
+                ->increment('balance', (float)$pengeluaran->nominal);
 
-            // log delete (optional; kalau mau bersih, ini bisa dihapus)
+            // Log deletion (Optional)
             Transaction::create([
                 'user_id'     => $uid,
                 'account_id'  => (int)$pengeluaran->account_id,
-                'type'        => 'income', // rollback log
+                'type'        => 'income', // 'income' here acts as a refund log
                 'amount'      => (float)$pengeluaran->nominal,
                 'date'        => now()->toDateString(),
-                'description' => 'Rollback hapus pengeluaran: ' . ($pengeluaran->kategori ?? '-'),
+                'description' => 'Rollback/Hapus: ' . ($pengeluaran->kategori ?? '-'),
             ]);
 
             $pengeluaran->delete();

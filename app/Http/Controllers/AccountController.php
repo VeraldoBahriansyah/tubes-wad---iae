@@ -12,24 +12,25 @@ class AccountController extends Controller
     // In app/Http/Controllers/AccountController.php
 
     public function index()
-    {
-        $accounts = Account::with(['latestIncome', 'latestExpense'])
-                    ->withSum(['transactions as total_income' => function ($query) {
-                        $query->where('type', 'income');
-                    }], 'amount')
-                    ->withSum(['transactions as total_expense' => function ($query) {
-                        $query->where('type', 'expense');
-                    }], 'amount')
-                    ->get();
+        {
+            $uid = auth()->id() ?? 1;
 
-                return view('accounts.index', compact('accounts'));
-    }
+            $accounts = Account::where('user_id', $uid)
+                ->with(['latestIncome', 'latestExpense'])
+                // Add this line to load history for the scrollable view:
+                ->with(['transactions' => function($q) {
+                    $q->limit(50); // Limit to last 50 transactions for performance
+                }])
+                ->get();
+
+            return view('accounts.index', compact('accounts'));
+        }
 
     // 2. Show the form (Create)
     public function create()
         {
             // Banks API
-            $response = Http::get('https://raw.githubusercontent.com/mul14/gudang-data/master/bank/bank.json');
+            $response = Http::withoutVerifying()->get('https://raw.githubusercontent.com/mul14/gudang-data/master/bank/bank.json');
             $banks = $response->json(); 
 
             //E-Wallets
@@ -77,7 +78,7 @@ class AccountController extends Controller
     // 5. Show Edit Form
     public function edit(Account $account)
         {
-            $response = Http::get('https://raw.githubusercontent.com/mul14/gudang-data/master/bank/bank.json');
+            $response = Http::withoutVerifying()->get('https://raw.githubusercontent.com/mul14/gudang-data/master/bank/bank.json');
             $banks = $response->json(); 
 
             $ewallets = [
@@ -103,7 +104,6 @@ class AccountController extends Controller
         $account->update([
             'name'        => $request->name,
             'type'        => $request->type,
-            'balance'     => $request->balance,
             'description' => $request->description,
         ]);
         
