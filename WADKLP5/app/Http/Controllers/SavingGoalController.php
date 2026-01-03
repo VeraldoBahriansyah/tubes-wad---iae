@@ -6,6 +6,7 @@ use App\Models\SavingGoal;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class SavingGoalController extends Controller
 {
@@ -41,7 +42,7 @@ class SavingGoalController extends Controller
     }
 
     /**
-     * ✅ Menerima field dari Blade:
+     * Menerima field dari Blade:
      * nama, target_nominal, tanggal_mulai, tanggal_selesai, catatan, foto
      * lalu di-map ke kolom model:
      * title, target_amount, start_date, end_date, note, image_path
@@ -154,4 +155,44 @@ class SavingGoalController extends Controller
             ->route('saving_goals.index')
             ->with('success', 'Target berhasil dihapus.');
     }
+
+    public function exportCsv(): StreamedResponse
+{
+    $goals = SavingGoal::with('deposits')->get();
+
+    $filename = 'target_tabungan.csv';
+
+    $headers = [
+        'Content-Type' => 'text/csv',
+        'Content-Disposition' => "attachment; filename=\"$filename\"",
+    ];
+
+    return response()->stream(function () use ($goals) {
+        $handle = fopen('php://output', 'w');
+
+        // HEADER CSV
+        fputcsv($handle, [
+            'Judul',
+            'Target',
+            'Terkumpul',
+            'Progress (%)',
+            'Jumlah Setoran'
+        ]);
+
+        // DATA
+        foreach ($goals as $goal) {
+            fputcsv($handle, [
+                $goal->title,
+                $goal->target_amount,
+                $goal->saved_amount,
+                $goal->progress_percent,
+                $goal->deposits->count(),
+            ]);
+        }
+
+        fclose($handle);
+    }, 200, $headers);
 }
+
+}
+

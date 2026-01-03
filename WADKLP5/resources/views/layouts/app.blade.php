@@ -31,6 +31,14 @@
 
     {{-- SIDEBAR --}}
     <aside class="w-[270px] bg-white border-r border-slate-100 px-5 py-6 relative">
+
+    <form method="POST" action="{{ route('logout') }}">
+    @csrf
+    <button class="w-full mt-3 h-11 rounded-xl bg-white border border-slate-200 text-slate-700 font-semibold hover:bg-slate-50">
+        Logout
+    </button>
+    </form>
+
         {{-- Logo --}}
         <div class="flex items-center gap-3 mb-8">
             <div class="w-10 h-10 rounded-xl bg-emerald-600 flex items-center justify-center text-white font-bold">
