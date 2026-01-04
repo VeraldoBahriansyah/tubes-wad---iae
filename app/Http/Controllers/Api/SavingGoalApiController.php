@@ -1,3 +1,5 @@
+<?php
+
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
@@ -10,6 +12,11 @@ class SavingGoalApiController extends Controller
     private function uid()
     {
         return auth()->id();
+    }
+
+    public function __construct()
+    {
+    $this->middleware('auth:sanctum'); // atau 'auth:api'
     }
 
     public function index()
