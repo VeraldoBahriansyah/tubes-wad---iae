@@ -55,7 +55,8 @@
     {{-- Saldo Berjalan (Hijau) --}}
     <div class="bg-emerald-700 text-white rounded-2xl p-5 shadow-sm">
         <div class="text-xs opacity-80 tracking-wide">SALDO BERJALAN</div>
-        <div class="text-2xl font-bold mt-2">Rp 1.955.000</div>
+        {{-- [DINAMIS] Menggunakan variabel $totalBalance --}}
+        <div class="text-2xl font-bold mt-2">Rp {{ number_format($totalBalance ?? 0, 0, ',', '.') }}</div>
         <div class="inline-flex mt-3 px-3 py-1 rounded-full text-xs bg-white/15">
             Sehat
         </div>
@@ -90,12 +91,22 @@
 {{-- QUICK MENU (kartu-kartu kecil) --}}
 <div class="grid grid-cols-6 gap-4 mb-7">
     @php
-        $quick = ['Pengeluaran','Pemasukan','Akun Keuangan','Anggaran','Saving Goals','Laporan'];
+        // Daftar menu & route tujuannya
+        $menus = [
+            ['label' => 'Pengeluaran',    'route' => 'pengeluaran.index'],
+            ['label' => 'Pemasukan',      'route' => 'pemasukan.index'],
+            ['label' => 'Akun Keuangan',  'route' => 'accounts.index'], // <-- Ini yang kamu cari
+            ['label' => 'Anggaran',       'route' => 'budgets.index'],
+            ['label' => 'Target Tabungan','route' => 'saving_goals.index'], 
+            ['label' => 'Laporan',        'route' => '#'], // (Belum ada route)
+        ];
     @endphp
-    @foreach($quick as $q)
-        <button class="bg-white border border-slate-100 rounded-2xl py-4 text-sm font-medium text-slate-600 shadow-sm hover:bg-slate-50">
-            {{ $q }}
-        </button>
+
+    @foreach($menus as $menu)
+        <a href="{{ $menu['route'] !== '#' ? route($menu['route']) : '#' }}" 
+           class="bg-white border border-slate-100 rounded-2xl py-4 text-sm font-medium text-slate-600 shadow-sm hover:bg-slate-50 flex items-center justify-center transition">
+            {{ $menu['label'] }}
+        </a>
     @endforeach
 </div>
 
@@ -206,25 +217,25 @@
     <div class="bg-white border border-slate-100 rounded-2xl p-5 shadow-sm">
         <div class="flex items-center justify-between mb-4">
             <div class="font-semibold">Saldo per Akun</div>
-            <a href="#" class="text-xs text-emerald-600 font-medium hover:underline">Lihat semua →</a>
+            <a href="{{ route('accounts.index') }}" class="text-xs text-emerald-600 font-medium hover:underline">Lihat semua →</a>
         </div>
 
-        <div class="space-y-3">
-            <div class="bg-[#F6F8FB] border border-slate-100 rounded-2xl p-4 flex items-center justify-between">
-                <div>
-                    <div class="text-sm font-semibold">Dompet</div>
-                    <div class="text-xs text-slate-400">Cash</div>
-                </div>
-                <div class="text-sm font-semibold">Rp 350.000</div>
-            </div>
-
-            <div class="bg-[#F6F8FB] border border-slate-100 rounded-2xl p-4 flex items-center justify-between">
-                <div>
-                    <div class="text-sm font-semibold">BCA</div>
-                    <div class="text-xs text-slate-400">Bank</div>
-                </div>
-                <div class="text-sm font-semibold">Rp 1.250.000</div>
-            </div>
+        {{-- [DINAMIS] List Akun dengan Scroll --}}
+        {{-- max-h-[250px] agar tingginya pas dengan kotak di sebelahnya --}}
+        <div class="space-y-3 max-h-[250px] overflow-y-auto pr-1">
+            @if(isset($accounts) && count($accounts) > 0)
+                @foreach($accounts as $acc)
+                    <div class="bg-[#F6F8FB] border border-slate-100 rounded-2xl p-4 flex items-center justify-between">
+                        <div>
+                            <div class="text-sm font-semibold">{{ $acc->name }}</div>
+                            <div class="text-xs text-slate-400">{{ $acc->type }}</div>
+                        </div>
+                        <div class="text-sm font-semibold">Rp {{ number_format($acc->balance, 0, ',', '.') }}</div>
+                    </div>
+                @endforeach
+            @else
+                <div class="text-center py-4 text-xs text-slate-400 italic">Belum ada akun</div>
+            @endif
         </div>
     </div>
 

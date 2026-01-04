@@ -1,28 +1,24 @@
 <?php
 
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\DashboardController; // <--- PENTING: Import ini
 use App\Http\Controllers\SavingGoalController;
 use App\Http\Controllers\SavingGoalDepositController;
-use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\PemasukanController;
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\PengeluaranController;
 use App\Http\Controllers\BudgetController;
 
 Route::get('/', function () {
-    return view('welcome');
+    return redirect()->route('dashboard');
 });
 
-Route::get('/dashboard', function () {
-    return view('dashboard');
-});
+// ✅ GUNAKAN CONTROLLER INI (Jangan pakai function() { return view... })
+Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
-Route::get('/dashboard', function () {
-    return view('dashboard');
-})->name('dashboard');
-
+// Resource Routes Lainnya
 Route::resource('pemasukan', PemasukanController::class);
 Route::resource('accounts', AccountController::class);
-
 Route::resource('pengeluaran', PengeluaranController::class);
 
 Route::resource('target-tabungan', SavingGoalController::class)
