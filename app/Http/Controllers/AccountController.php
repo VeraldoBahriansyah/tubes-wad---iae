@@ -17,13 +17,12 @@ class AccountController extends Controller
 
             $accounts = Account::where('user_id', $uid)
                 ->with(['latestIncome', 'latestExpense'])
-                // Add this line to load history for the scrollable view:
                 ->with(['transactions' => function($q) {
                     $q->limit(50); // Limit to last 50 transactions for performance
                 }])
                 ->get();
-
-            return view('accounts.index', compact('accounts'));
+        return response()->json($accounts); //postman tes
+        // return view('accounts.index', compact('accounts'));
         }
 
     // 2. Show the form (Create)
