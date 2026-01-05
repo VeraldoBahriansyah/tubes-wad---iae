@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Transaction;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -11,6 +12,11 @@ class Account extends Model
 {
     use HasFactory;
 
+    /**
+     * The attributes that are mass assignable.
+     *
+     * @var list<string>
+     */
     protected $fillable = [
         'user_id',
         'name',
@@ -19,23 +25,31 @@ class Account extends Model
         'description',
     ];
 
-    // 1. This is the MISSING PART causing your error
+    /**
+     * Semua transaksi yang terkait dengan akun ini.
+     */
     public function transactions(): HasMany
     {
         return $this->hasMany(Transaction::class);
     }
 
-    // 2. Helper for "Pemasukan Terakhir"
+    /**
+     * Transaksi pemasukan terakhir untuk akun ini.
+     */
     public function latestIncome(): HasOne
     {
-        return $this->hasOne(Transaction::class)->ofMany('date', 'max')
-                    ->where('type', 'income');
+        return $this->hasOne(Transaction::class)
+            ->ofMany('date', 'max')
+            ->where('type', 'income');
     }
 
-    // 3. Helper for "Pengeluaran Terakhir"
+    /**
+     * Transaksi pengeluaran terakhir untuk akun ini.
+     */
     public function latestExpense(): HasOne
     {
-        return $this->hasOne(Transaction::class)->ofMany('date', 'max')
-                    ->where('type', 'expense');
+        return $this->hasOne(Transaction::class)
+            ->ofMany('date', 'max')
+            ->where('type', 'expense');
     }
 }
