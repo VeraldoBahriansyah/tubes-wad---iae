@@ -11,8 +11,16 @@ use Illuminate\Support\Facades\DB;
 
 class PemasukanController extends Controller
 {
+    // Kalau web kamu sudah pakai login (session), aktifkan ini biar aman:
+    // public function __construct()
+    // {
+    //     $this->middleware('auth');
+    // }
+
     private function uid(): int
     {
+        // sementara kamu masih pakai fallback 1, biarin sama seperti punyamu
+        // (nanti kalau login web sudah stabil, mending hilangkan fallback ini)
         return (int) (auth()->id() ?? 1);
     }
 
@@ -32,8 +40,8 @@ class PemasukanController extends Controller
         if ($q) {
             $query->where(function ($w) use ($q) {
                 $w->where('kategori', 'like', "%$q%")
-                  ->orWhere('catatan', 'like', "%$q%")
-                  ->orWhere('metode', 'like', "%$q%");
+                    ->orWhere('catatan', 'like', "%$q%")
+                    ->orWhere('metode', 'like', "%$q%");
             });
         }
 
@@ -72,7 +80,7 @@ class PemasukanController extends Controller
         $kategoriList = Pemasukan::where('user_id', $uid)
             ->select('kategori')->distinct()->orderBy('kategori')->pluck('kategori');
 
-        $grouped = $items->groupBy(fn($x) => $x->tanggal->format('Y-m-d'));
+        $grouped = $items->groupBy(fn ($x) => $x->tanggal->format('Y-m-d'));
 
         return view('pemasukan.index', compact(
             'grouped', 'akunList', 'kategoriList',
@@ -92,13 +100,13 @@ class PemasukanController extends Controller
 
         $metodeList = ['Tunai', 'Transfer', 'E-Wallet'];
 
-        return view('pemasukan.create', compact('akunList','kategoriList','metodeList'));
+        return view('pemasukan.create', compact('akunList', 'kategoriList', 'metodeList'));
     }
 
     public function store(Request $request)
     {
         $uid = $this->uid();
-    
+
         $data = $request->validate([
             'account_id' => 'required|exists:accounts,id',
             'kategori'   => 'required|string',
@@ -107,12 +115,12 @@ class PemasukanController extends Controller
             'nominal'    => 'required|numeric|min:1',
             'catatan'    => 'nullable|string',
         ]);
-    
+
         $data['user_id'] = $uid;
     
-        DB::transaction(function () use ($data) {
+        $created = DB::transaction(function () use ($data) {
             // 1) Simpan ke tabel Pemasukan
-            Pemasukan::create($data);
+            $pemasukan = Pemasukan::create($data);
     
             // 2) Update saldo Account
             Account::where('id', $data['account_id'])
@@ -127,8 +135,18 @@ class PemasukanController extends Controller
                 'date'        => $data['tanggal'],
                 'description' => $data['catatan'] ?? $data['kategori'], // Ini kunci agar tidak "Tanpa Keterangan"
             ]);
+
+            return $pemasukan;
         });
-    
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Pemasukan berhasil ditambahkan.',
+                'data'    => $created,
+            ], 201);
+        }
+
         return redirect()->route('pemasukan.index')->with('success', 'Pemasukan berhasil ditambahkan.');
     }
 
@@ -151,11 +169,11 @@ class PemasukanController extends Controller
             ->whereBetween('tanggal', [$monthStart, $monthEnd])
             ->avg('nominal');
 
-        $insight1 = ($avg > 0 && $pemasukan->nominal <= 2*$avg)
+        $insight1 = ($avg > 0 && $pemasukan->nominal <= 2 * $avg)
             ? 'Sesuai dengan pola pemasukan normal'
             : 'Pemasukan di atas pola normal';
 
-        return view('pemasukan.show', compact('pemasukan','totalKategoriBulanIni','insight1'));
+        return view('pemasukan.show', compact('pemasukan', 'totalKategoriBulanIni', 'insight1'));
     }
 
     public function edit(Pemasukan $pemasukan)
@@ -168,7 +186,7 @@ class PemasukanController extends Controller
         $kategoriList = ['Gaji', 'Bonus', 'Hadiah', 'Investasi', 'Penjualan', 'Lainnya'];
         $metodeList = ['Tunai', 'Transfer', 'E-Wallet'];
 
-        return view('pemasukan.edit', compact('pemasukan','akunList','kategoriList','metodeList'));
+        return view('pemasukan.edit', compact('pemasukan', 'akunList', 'kategoriList', 'metodeList'));
     }
 
     public function update(Request $request, Pemasukan $pemasukan)
@@ -202,7 +220,7 @@ class PemasukanController extends Controller
                 Account::where('id', $oldAccountId)->increment('balance', $diff);
             } else {
                 Account::where('id', $oldAccountId)->decrement('balance', $oldNominal);
-                Account::where('id', (int)$data['account_id'])->increment('balance', (float)$data['nominal']);
+                Account::where('id', (int) $data['account_id'])->increment('balance', (float) $data['nominal']);
             }
 
             // Log update di Transaction (Opsional: Agar history tercatat ada perubahan)
@@ -216,10 +234,18 @@ class PemasukanController extends Controller
             ]);
         });
 
+        if ($request->expectsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Pemasukan berhasil diperbarui.',
+                'data'    => $updated,
+            ]);
+        }
+
         return redirect()->route('pemasukan.show', $pemasukan)->with('success', 'Pemasukan berhasil diperbarui.');
     }
 
-    public function destroy(Pemasukan $pemasukan)
+    public function destroy(Request $request, Pemasukan $pemasukan)
     {
         $uid = $this->uid();
         abort_if($pemasukan->user_id !== $uid, 403);
@@ -240,6 +266,13 @@ class PemasukanController extends Controller
 
             $pemasukan->delete();
         });
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Pemasukan berhasil dihapus.',
+            ]);
+        }
 
         return redirect()->route('pemasukan.index')->with('success', 'Pemasukan berhasil dihapus.');
     }

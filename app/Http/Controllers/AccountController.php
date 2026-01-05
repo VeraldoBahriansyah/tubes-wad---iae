@@ -8,24 +8,22 @@ use Illuminate\Support\Facades\Http;
 
 class AccountController extends Controller
 {
-    // 1. Show the list (Index)
-    // In app/Http/Controllers/AccountController.php
-
+    // 1. Show
     public function index()
         {
-            $uid = auth()->id() ?? 1;
+            $uid = auth()->id();
 
             $accounts = Account::where('user_id', $uid)
                 ->with(['latestIncome', 'latestExpense'])
                 ->with(['transactions' => function($q) {
-                    $q->limit(50); // Limit to last 50 transactions for performance
+                    $q->limit(50); // Limit 50
                 }])
                 ->get();
-        return response()->json($accounts); //postman tes
-        // return view('accounts.index', compact('accounts'));
+        //return response()->json($accounts); //postman tes
+        return view('accounts.index', compact('accounts'));
         }
 
-    // 2. Show the form (Create)
+    // 2. Create
     public function create()
         {
             // Banks API
@@ -40,11 +38,10 @@ class AccountController extends Controller
                 ['name' => 'ShopeePay', 'code' => 'SHOPEEPAY'],
             ];
 
-            // C. Send BOTH to the view
             return view('accounts.create', compact('banks', 'ewallets'));
         }
 
-    // 3. Save the data (Store)
+    // 3. Store
     public function store(Request $request)
     {
         $request->validate([
@@ -55,7 +52,7 @@ class AccountController extends Controller
         ]);
 
         Account::create([
-            'user_id'     => 1, // sementara karena belum ada auth
+            'user_id'     => auth()->id(),
             'name'        => $request->name,
             'type'        => $request->type,
             'balance'     => $request->balance,
@@ -64,17 +61,16 @@ class AccountController extends Controller
         
 
         return redirect()->route('accounts.index')
-                // Update this line below:
                 ->with('success', 'Congratulations! Your account has been successfully created.');
     }
 
-    // 4. Show Detail Page
+    // 4. Detail
     public function show(Account $account)
     {
         return view('accounts.show', compact('account'));
     }
 
-    // 5. Show Edit Form
+    // 5. Edit
     public function edit(Account $account)
         {
             $response = Http::withoutVerifying()->get('https://raw.githubusercontent.com/mul14/gudang-data/master/bank/bank.json');
@@ -90,7 +86,7 @@ class AccountController extends Controller
             return view('accounts.edit', compact('account', 'banks', 'ewallets'));
         }
 
-    // 6. Update Data
+    // 6. Update
     public function update(Request $request, Account $account)
     {
         $request->validate([
@@ -99,7 +95,6 @@ class AccountController extends Controller
             'description' => 'nullable'
         ]);
 
-        // Standard update (we will handle balance changes separately if needed later)
         $account->update([
             'name'        => $request->name,
             'type'        => $request->type,
@@ -110,7 +105,7 @@ class AccountController extends Controller
         return redirect()->route('accounts.index')->with('success', 'Akun berhasil diperbarui');
     }
 
-    // 7. Delete Data
+    // 7. Delete
     public function destroy(Account $account)
     {
         $account->delete();

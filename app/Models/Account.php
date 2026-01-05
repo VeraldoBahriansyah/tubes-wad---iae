@@ -18,26 +18,22 @@ class Account extends Model
         'balance',
         'description',
     ];
-
-    // 1. This is the MISSING PART causing your error
     public function transactions()
         {
             return $this->hasMany(Transaction::class)->orderBy('date', 'desc')->orderBy('id', 'desc');
         }
 
-    // 2. Helper for "Pemasukan Terakhir"
     public function latestIncome(): HasOne
         {
-            // Cari ID tertinggi (paling baru) KHUSUS untuk yang type='income'
+            // Cari ID tertinggi
             return $this->hasOne(Transaction::class)->ofMany(['id' => 'max'], function ($query) {
                 $query->where('type', 'income');
             });
         }
 
-    // 3. Helper for "Pengeluaran Terakhir"
 public function latestExpense(): HasOne
     {
-        // Cari ID tertinggi (paling baru) KHUSUS untuk yang type='expense'
+        // Cari ID tertinggi
         return $this->hasOne(Transaction::class)->ofMany(['id' => 'max'], function ($query) {
             $query->where('type', 'expense');
         });

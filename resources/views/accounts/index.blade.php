@@ -29,7 +29,7 @@
 
     {{-- Add Button --}}
     <div class="mb-6">
-        <a href="{{ route('accounts.create') }}" class="inline-flex items-center gap-2 bg-gray-100 hover:bg-gray-200 text-gray-800 px-6 py-3 rounded-xl font-medium transition">
+        <a href="{{ route('accounts.create') }}" class="inline-flex items-center gap-2 bg-emerald-700 hover:bg-emerald-500 text-white px-6 py-3 rounded-xl font-medium transition">
             <span class="text-lg">+</span> Tambah Akun
         </a>
     </div>

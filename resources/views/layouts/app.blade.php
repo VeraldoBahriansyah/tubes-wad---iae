@@ -31,6 +31,7 @@
 
     {{-- SIDEBAR --}}
     <aside class="w-[270px] bg-white border-r border-slate-100 px-5 py-6 relative">
+        
         {{-- Logo --}}
         <div class="flex items-center gap-3 mb-8">
             <div class="w-10 h-10 rounded-xl bg-emerald-600 flex items-center justify-center text-white font-bold">
@@ -91,10 +92,13 @@
 
         {{-- Footer card --}}
         <div class="absolute left-5 right-5 bottom-6">
-            <div class="bg-[#F6F8FB] border border-slate-100 rounded-2xl px-4 py-3">
-                <div class="text-sm font-semibold text-slate-700">FinanceMhs</div>
-                <div class="text-xs text-slate-400">Pengeluaran & Dashboard aktif</div>
-            </div>
+                <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+                        <button class="w-full flex items-center justify-center gap-2 h-11 rounded-xl bg-red-50 border border-red-100 text-red-600 font-medium transition-all duration-200 hover:bg-red-600 hover:text-white hover:shadow-lg hover:shadow-red-200">
+                            <i class="ph ph-sign-out text-lg"></i>
+                            Logout
+                        </button>
+                </form>
         </div>
     </aside>
 
