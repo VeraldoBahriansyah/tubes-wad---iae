@@ -14,9 +14,11 @@ Route::get('/', function () {
     return redirect()->route('dashboard');
 });
 
-/* =========================
-|  GUEST (BELUM LOGIN)
-========================= */
+/*
+|--------------------------------------------------------------------------
+| GUEST (BELUM LOGIN)
+|--------------------------------------------------------------------------
+*/
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthWebController::class, 'showLogin'])->name('login');
     Route::post('/login', [AuthWebController::class, 'login'])->name('login.post');
@@ -25,9 +27,11 @@ Route::middleware('guest')->group(function () {
     Route::post('/register', [AuthWebController::class, 'register'])->name('register.post');
 });
 
-/* =========================
-|  AUTH (SUDAH LOGIN)
-========================= */
+/*
+|--------------------------------------------------------------------------
+| AUTH (SUDAH LOGIN)
+|--------------------------------------------------------------------------
+*/
 Route::middleware('auth')->group(function () {
 
     Route::post('/logout', [AuthWebController::class, 'logout'])->name('logout');
@@ -44,7 +48,9 @@ Route::middleware('auth')->group(function () {
     // Saving Goals (Target Tabungan)
     Route::resource('target-tabungan', SavingGoalController::class)
         ->names('saving_goals')
-        ->parameters(['target-tabungan' => 'saving_goal']);
+        ->parameters([
+            'target-tabungan' => 'saving_goal',
+        ]);
 
     Route::get('target-tabungan/{saving_goal}/tambah-tabungan', [SavingGoalDepositController::class, 'create'])
         ->name('saving_goals.deposits.create');
@@ -58,5 +64,14 @@ Route::middleware('auth')->group(function () {
     // Anggaran
     Route::resource('anggaran', BudgetController::class)
         ->names('budgets')
-        ->parameters(['anggaran' => 'budget']);
+        ->parameters([
+            'anggaran' => 'budget',
+        ]);
+
+    // Export Pengeluaran
+    Route::get('pengeluaran/export/pdf', [PengeluaranController::class, 'exportPdf'])
+        ->name('pengeluaran.export.pdf');
+
+    Route::get('pengeluaran/export/excel', [PengeluaranController::class, 'exportExcel'])
+        ->name('pengeluaran.export.excel');
 });

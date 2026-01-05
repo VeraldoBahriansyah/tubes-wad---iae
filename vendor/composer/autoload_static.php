@@ -538,6 +538,8 @@ class ComposerStaticInit8f387a0734f3bf879214e4aa2fca6e2f
     public static $classMap = array (
         'App\\Http\\Controllers\\AccountController' => __DIR__ . '/../..' . '/app/Http/Controllers/AccountController.php',
         'App\\Http\\Controllers\\Api\\AuthController' => __DIR__ . '/../..' . '/app/Http/Controllers/Api/AuthController.php',
+        'App\\Http\\Controllers\\Api\\BudgetApiController' => __DIR__ . '/../..' . '/app/Http/Controllers/Api/BudgetApiController.php',
+        'App\\Http\\Controllers\\Api\\DashboardApiController' => __DIR__ . '/../..' . '/app/Http/Controllers/Api/DashboardApiController.php',
         'App\\Http\\Controllers\\Api\\ExpenseController' => __DIR__ . '/../..' . '/app/Http/Controllers/Api/ExpenseController.php',
         'App\\Http\\Controllers\\Api\\IncomeController' => __DIR__ . '/../..' . '/app/Http/Controllers/Api/IncomeController.php',
         'App\\Http\\Controllers\\Api\\SavingGoalApiController' => __DIR__ . '/../..' . '/app/Http/Controllers/Api/SavingGoalApiController.php',

@@ -10,11 +10,23 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class SavingGoalController extends Controller
 {
+    /**
+     * Ambil ID user yang sedang login.
+     * Route sudah dibungkus middleware 'auth',
+     * jadi kalau tidak ada user -> 401.
+     */
     private function uid(): int
     {
-        return (int) (auth()->id() ?? 1);
+        if (! auth()->check()) {
+            abort(401); // Unauthorized
+        }
+
+        return (int) auth()->id();
     }
 
+    /**
+     * List semua target tabungan milik user + progress ringkas.
+     */
     public function index()
     {
         $uid = $this->uid();
@@ -36,6 +48,9 @@ class SavingGoalController extends Controller
         return view('saving_goals.index', compact('goals'));
     }
 
+    /**
+     * Form buat target tabungan baru.
+     */
     public function create()
     {
         return view('saving_goals.create');
@@ -75,14 +90,19 @@ class SavingGoalController extends Controller
             ->with('success', 'Target tabungan berhasil dibuat.');
     }
 
+    /**
+     * Detail 1 saving goal + list deposit + progress.
+     */
     public function show(SavingGoal $saving_goal)
     {
         $uid = $this->uid();
         abort_if($saving_goal->user_id !== $uid, 403);
 
-        $saving_goal->load(['deposits' => function ($q) {
-            $q->orderByDesc('date')->orderByDesc('id');
-        }]);
+        $saving_goal->load([
+            'deposits' => function ($q) {
+                $q->orderByDesc('date')->orderByDesc('id');
+            },
+        ]);
 
         $saved    = (int) $saving_goal->deposits->sum('amount');
         $target   = max(1, (int) $saving_goal->target_amount);
@@ -95,6 +115,9 @@ class SavingGoalController extends Controller
         ]);
     }
 
+    /**
+     * Form edit target tabungan.
+     */
     public function edit(SavingGoal $saving_goal)
     {
         $uid = $this->uid();
@@ -103,6 +126,9 @@ class SavingGoalController extends Controller
         return view('saving_goals.edit', ['goal' => $saving_goal]);
     }
 
+    /**
+     * Update judul / catatan / foto saving goal.
+     */
     public function update(Request $request, SavingGoal $saving_goal)
     {
         $uid = $this->uid();
@@ -160,43 +186,49 @@ class SavingGoalController extends Controller
             ->with('success', 'Target berhasil dihapus.');
     }
 
+    /**
+     * Export daftar saving goal user ke CSV.
+     */
     public function exportCsv(): StreamedResponse
-{
-    $goals = SavingGoal::with('deposits')->get();
+    {
+        $uid = $this->uid();
 
-    $filename = 'target_tabungan.csv';
+        $goals = SavingGoal::where('user_id', $uid)
+            ->with('deposits')
+            ->orderByDesc('id')
+            ->get();
 
-    $headers = [
-        'Content-Type' => 'text/csv',
-        'Content-Disposition' => "attachment; filename=\"$filename\"",
-    ];
+        $filename = 'target_tabungan_' . now()->format('Ymd_His') . '.csv';
 
-    return response()->stream(function () use ($goals) {
-        $handle = fopen('php://output', 'w');
+        $headers = [
+            'Content-Type'        => 'text/csv',
+            'Content-Disposition' => "attachment; filename=\"{$filename}\"",
+        ];
 
-        // HEADER CSV
-        fputcsv($handle, [
-            'Judul',
-            'Target',
-            'Terkumpul',
-            'Progress (%)',
-            'Jumlah Setoran'
-        ]);
+        return response()->stream(function () use ($goals) {
+            $handle = fopen('php://output', 'w');
 
-        // DATA
-        foreach ($goals as $goal) {
+            // HEADER CSV
             fputcsv($handle, [
-                $goal->title,
-                $goal->target_amount,
-                $goal->saved_amount,
-                $goal->progress_percent,
-                $goal->deposits->count(),
+                'Judul',
+                'Target',
+                'Terkumpul',
+                'Progress (%)',
+                'Jumlah Setoran',
             ]);
-        }
 
-        fclose($handle);
-    }, 200, $headers);
+            // DATA
+            foreach ($goals as $goal) {
+                fputcsv($handle, [
+                    $goal->title,
+                    $goal->target_amount,
+                    $goal->saved_amount,       // accessor dari model
+                    $goal->progress_percent,   // accessor dari model
+                    $goal->deposits->count(),
+                ]);
+            }
+
+            fclose($handle);
+        }, 200, $headers);
+    }
 }
-
-}
-

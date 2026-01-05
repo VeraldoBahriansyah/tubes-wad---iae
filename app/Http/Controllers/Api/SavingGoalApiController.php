@@ -9,38 +9,50 @@ use Illuminate\Support\Facades\Storage;
 
 class SavingGoalApiController extends Controller
 {
-    private function uid()
+    /**
+     * Ambil ID user dari token Sanctum.
+     */
+    private function uid(): int
     {
-        return auth()->id();
+        $id = auth()->id();
+
+        if ($id === null) {
+            abort(401); // Unauthorized
+        }
+
+        return (int) $id;
     }
 
     public function index()
     {
         $goals = SavingGoal::where('user_id', $this->uid())
-            ->withSum('deposits as saved_amount', 'amount')
-            ->latest()
+            ->orderByDesc('id')
             ->get()
-            ->map(function ($g) {
-                $target = max(1, $g->target_amount);
-                $saved = $g->saved_amount ?? 0;
+            ->map(function (SavingGoal $g) {
+                $saved    = (int) $g->saved_amount;       // accessor dari model
+                $progress = (int) $g->progress_percent;   // accessor dari model
 
                 return [
                     'id' => $g->id,
                     'name' => $g->title,
                     'target_amount' => $g->target_amount,
-                    'saved_amount' => $saved,
-                    'progress' => floor(($saved / $target) * 100),
-                    'image' => $g->image_path
+                    'saved_amount'  => $saved,
+                    'progress'      => $progress,
+                    'image'         => $g->image_path
                         ? asset('storage/' . $g->image_path)
                         : null,
-                    'start_date' => $g->start_date,
-                    'end_date' => $g->end_date,
+                    'start_date'    => $g->start_date,
+                    'end_date'      => $g->end_date,
+                    'note'          => $g->note,
                 ];
             });
 
         return response()->json($goals);
     }
 
+    /**
+     * Buat saving goal baru via API.
+     */
     public function store(Request $request)
 {
     $validated = $request->validate([
@@ -82,23 +94,28 @@ class SavingGoalApiController extends Controller
 
         $saving_goal->load('deposits');
 
-        $saved = $saving_goal->deposits->sum('amount');
-        $target = max(1, $saving_goal->target_amount);
+        $saved    = (int) $saving_goal->saved_amount;
+        $progress = (int) $saving_goal->progress_percent;
 
         return response()->json([
             'id' => $saving_goal->id,
             'name' => $saving_goal->title,
             'target_amount' => $saving_goal->target_amount,
-            'saved_amount' => $saved,
-            'progress' => floor(($saved / $target) * 100),
-            'note' => $saving_goal->note,
-            'image' => $saving_goal->image_path
+            'saved_amount'  => $saved,
+            'progress'      => $progress,
+            'note'          => $saving_goal->note,
+            'image'         => $saving_goal->image_path
                 ? asset('storage/' . $saving_goal->image_path)
                 : null,
-            'deposits' => $saving_goal->deposits
+            'start_date'    => $saving_goal->start_date,
+            'end_date'      => $saving_goal->end_date,
+            'deposits'      => $saving_goal->deposits,
         ]);
     }
 
+    /**
+     * Update judul / catatan / gambar saving goal lewat API.
+     */
     public function update(Request $request, SavingGoal $saving_goal)
 {
     abort_if($saving_goal->user_id !== $this->uid(), 403);
@@ -142,7 +159,7 @@ class SavingGoalApiController extends Controller
         $saving_goal->delete();
 
         return response()->json([
-            'message' => 'Saving goal deleted'
+            'message' => 'Saving goal deleted',
         ]);
     }
 
