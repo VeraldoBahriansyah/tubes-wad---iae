@@ -14,11 +14,6 @@ class SavingGoalApiController extends Controller
         return auth()->id();
     }
 
-    public function __construct()
-    {
-    $this->middleware('auth:sanctum'); // atau 'auth:api'
-    }
-
     public function index()
     {
         $goals = SavingGoal::where('user_id', $this->uid())
@@ -31,7 +26,7 @@ class SavingGoalApiController extends Controller
 
                 return [
                     'id' => $g->id,
-                    'title' => $g->title,
+                    'name' => $g->title,
                     'target_amount' => $g->target_amount,
                     'saved_amount' => $saved,
                     'progress' => floor(($saved / $target) * 100),
@@ -47,31 +42,39 @@ class SavingGoalApiController extends Controller
     }
 
     public function store(Request $request)
-    {
-        $data = $request->validate([
-            'title' => 'required|string|max:120',
-            'target_amount' => 'required|numeric|min:1',
-            'start_date' => 'nullable|date',
-            'end_date' => 'nullable|date|after_or_equal:start_date',
-            'note' => 'nullable|string|max:255',
-            'image' => 'nullable|image|max:3072',
-        ]);
+{
+    $validated = $request->validate([
+        'name'          => 'required|string|max:120',
+        'target_amount' => 'required|numeric|min:1',
+        'start_date'    => 'nullable|date',
+        'end_date'      => 'nullable|date|after_or_equal:start_date',
+        'note'          => 'nullable|string|max:255',
+        'image'         => 'nullable|image|max:3072',
+    ]);
 
-        $data['user_id'] = $this->uid();
-        $data['type'] = 'Tabungan Bebas';
+    $data = [
+        'user_id'       => $this->uid(),
+        'type'          => 'Tabungan Bebas',
+        'title'         => $validated['name'], 
+        'target_amount' => $validated['target_amount'],
+        'start_date'    => $validated['start_date'] ?? null,
+        'end_date'      => $validated['end_date'] ?? null,
+        'note'          => $validated['note'] ?? null,
+    ];
 
-        if ($request->hasFile('image')) {
-            $data['image_path'] =
-                $request->file('image')->store('saving_goals', 'public');
-        }
-
-        $goal = SavingGoal::create($data);
-
-        return response()->json([
-            'message' => 'Saving goal created',
-            'data' => $goal
-        ], 201);
+    if ($request->hasFile('image')) {
+        $data['image_path'] =
+            $request->file('image')->store('saving_goals', 'public');
     }
+
+    $goal = SavingGoal::create($data);
+
+    return response()->json([
+        'message' => 'Saving goal created',
+        'data' => $goal
+    ], 201);
+}
+
 
     public function show(SavingGoal $saving_goal)
     {
@@ -84,7 +87,7 @@ class SavingGoalApiController extends Controller
 
         return response()->json([
             'id' => $saving_goal->id,
-            'title' => $saving_goal->title,
+            'name' => $saving_goal->title,
             'target_amount' => $saving_goal->target_amount,
             'saved_amount' => $saved,
             'progress' => floor(($saved / $target) * 100),
@@ -97,30 +100,36 @@ class SavingGoalApiController extends Controller
     }
 
     public function update(Request $request, SavingGoal $saving_goal)
-    {
-        abort_if($saving_goal->user_id !== $this->uid(), 403);
+{
+    abort_if($saving_goal->user_id !== $this->uid(), 403);
 
-        $data = $request->validate([
-            'title' => 'required|string|max:120',
-            'note' => 'nullable|string|max:255',
-            'image' => 'nullable|image|max:3072',
-        ]);
+    $validated = $request->validate([
+        'name'  => 'required|string|max:120',
+        'note'  => 'nullable|string|max:255',
+        'image' => 'nullable|image|max:3072',
+    ]);
 
-        if ($request->hasFile('image')) {
-            if ($saving_goal->image_path) {
-                Storage::disk('public')->delete($saving_goal->image_path);
-            }
-            $data['image_path'] =
-                $request->file('image')->store('saving_goals', 'public');
+    $data = [
+        'title' => $validated['name'], 
+        'note'  => $validated['note'] ?? null,
+    ];
+
+    if ($request->hasFile('image')) {
+        if ($saving_goal->image_path) {
+            Storage::disk('public')->delete($saving_goal->image_path);
         }
-
-        $saving_goal->update($data);
-
-        return response()->json([
-            'message' => 'Saving goal updated',
-            'data' => $saving_goal
-        ]);
+        $data['image_path'] =
+            $request->file('image')->store('saving_goals', 'public');
     }
+
+    $saving_goal->update($data);
+
+    return response()->json([
+        'message' => 'Saving goal updated',
+        'data'    => $saving_goal
+    ]);
+}
+
 
     public function destroy(SavingGoal $saving_goal)
     {
@@ -136,4 +145,21 @@ class SavingGoalApiController extends Controller
             'message' => 'Saving goal deleted'
         ]);
     }
+
+    public function progress(SavingGoal $saving_goal)
+{
+    abort_if($saving_goal->user_id !== $this->uid(), 403);
+
+    $saved = $saving_goal->deposits()->sum('amount');
+    $target = max(1, $saving_goal->target_amount);
+
+    return response()->json([
+        'id' => $saving_goal->id,
+        'name' => $saving_goal->title,
+        'target_amount' => $saving_goal->target_amount,
+        'saved_amount' => $saved,
+        'progress_percent' => floor(($saved / $target) * 100),
+    ]);
+}
+
 }

@@ -10,6 +10,8 @@ return array(
     'App\\Http\\Controllers\\Api\\AuthController' => $baseDir . '/app/Http/Controllers/Api/AuthController.php',
     'App\\Http\\Controllers\\Api\\ExpenseController' => $baseDir . '/app/Http/Controllers/Api/ExpenseController.php',
     'App\\Http\\Controllers\\Api\\IncomeController' => $baseDir . '/app/Http/Controllers/Api/IncomeController.php',
+    'App\\Http\\Controllers\\Api\\SavingGoalApiController' => $baseDir . '/app/Http/Controllers/Api/SavingGoalApiController.php',
+    'App\\Http\\Controllers\\Api\\SavingGoalDepositApiController' => $baseDir . '/app/Http/Controllers/Api/SavingGoalDepositApiController.php',
     'App\\Http\\Controllers\\AuthWebController' => $baseDir . '/app/Http/Controllers/AuthWebController.php',
     'App\\Http\\Controllers\\BudgetController' => $baseDir . '/app/Http/Controllers/BudgetController.php',
     'App\\Http\\Controllers\\Controller' => $baseDir . '/app/Http/Controllers/Controller.php',

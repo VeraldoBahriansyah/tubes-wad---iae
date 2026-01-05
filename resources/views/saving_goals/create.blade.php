@@ -37,13 +37,13 @@
                     <div class="font-semibold text-slate-900">Nama Target</div>
                     <input
                         type="text"
-                        name="nama"
-                        value="{{ old('nama') }}"
+                        name="name"
+                        value="{{ old('name') }}"
                         placeholder="Nama Target"
                         class="w-[420px] max-w-full text-right bg-transparent outline-none text-slate-600 placeholder:text-slate-400"
                     />
                 </div>
-                @error('nama') <div class="text-sm text-rose-600 mt-2">{{ $message }}</div> @enderror
+                @error('name') <div class="text-sm text-rose-600 mt-2">{{ $message }}</div> @enderror
             </div>
 
             {{-- Target Nominal --}}
@@ -52,13 +52,13 @@
                     <div class="font-semibold text-slate-900">Target Nominal</div>
                     <input
                         type="number"
-                        name="target_nominal"
-                        value="{{ old('target_nominal') }}"
+                        name="target_amount"
+                        value="{{ old('target_amount') }}"
                         placeholder="Masukkan Nominal"
                         class="w-[420px] max-w-full text-right bg-transparent outline-none text-slate-600 placeholder:text-slate-400"
                     />
                 </div>
-                @error('target_nominal') <div class="text-sm text-rose-600 mt-2">{{ $message }}</div> @enderror
+                @error('target_amount') <div class="text-sm text-rose-600 mt-2">{{ $message }}</div> @enderror
             </div>
 
             {{-- Tanggal --}}
@@ -75,14 +75,14 @@
                     <div class="flex items-center gap-3">
                         <input
                             type="date"
-                            name="tanggal_mulai"
-                            value="{{ old('tanggal_mulai') }}"
+                            name="start_date"
+                            value="{{ old('start_date') }}"
                             class="text-right bg-transparent outline-none text-slate-600"
                         />
                         <i class="ph ph-calendar text-slate-500"></i>
                     </div>
                 </div>
-                @error('tanggal_mulai') <div class="text-sm text-rose-600 mt-2">{{ $message }}</div> @enderror
+                @error('start_date') <div class="text-sm text-rose-600 mt-2">{{ $message }}</div> @enderror
             </div>
 
             {{-- Tanggal Selesai --}}
@@ -96,14 +96,14 @@
                     <div class="flex items-center gap-3">
                         <input
                             type="date"
-                            name="tanggal_selesai"
-                            value="{{ old('tanggal_selesai') }}"
+                            name="end_date"
+                            value="{{ old('end_date') }}"
                             class="text-right bg-transparent outline-none text-slate-600"
                         />
                         <i class="ph ph-calendar text-slate-500"></i>
                     </div>
                 </div>
-                @error('tanggal_selesai') <div class="text-sm text-rose-600 mt-2">{{ $message }}</div> @enderror
+                @error('end_date') <div class="text-sm text-rose-600 mt-2">{{ $message }}</div> @enderror
             </div>
 
             {{-- Upload Foto --}}
@@ -111,23 +111,23 @@
                 <div class="text-sm text-slate-400 mb-2">Tambah Foto</div>
 
                 {{-- input file hidden --}}
-                <input id="sgFotoInput" type="file" name="foto" accept="image/*" class="hidden">
+                <input id="sgImageInput" type="file" name="image" accept="image/*" class="hidden">
 
                 {{-- clickable area --}}
-                <label for="sgFotoInput"
+                <label for="sgImageInput"
                        class="block w-full h-[56px] rounded-2xl border border-slate-300 bg-slate-50
                               hover:bg-slate-100 transition cursor-pointer relative overflow-hidden">
 
                     {{-- ✅ ikon + (muncul kalau belum ada preview) --}}
-                    <div id="sgFotoPlus" class="absolute inset-0 flex items-center justify-center text-slate-500">
+                    <div id="sgImagePlus" class="absolute inset-0 flex items-center justify-center text-slate-500">
                         <i class="ph ph-plus text-2xl"></i>
                     </div>
 
                     {{-- preview image (muncul setelah pilih file) --}}
-                    <img id="sgFotoPreview" class="hidden w-full h-full object-cover" alt="Preview foto">
+                    <img id="sgImagePreview" class="hidden w-full h-full object-cover" alt="Preview foto">
                 </label>
 
-                @error('foto') <div class="text-sm text-rose-600 mt-2">{{ $message }}</div> @enderror
+                @error('image') <div class="text-sm text-rose-600 mt-2">{{ $message }}</div> @enderror
             </div>
 
             {{-- Catatan --}}
@@ -136,21 +136,21 @@
 
                 <div class="relative">
                     <textarea
-                        id="sgCatatan"
-                        name="catatan"
+                        id="sgNote"
+                        name="note"
                         maxlength="30"
                         rows="5"
                         placeholder="Tambah catatan target"
                         class="w-full rounded-2xl border border-slate-300 bg-slate-50 p-5 outline-none
                                focus:ring-2 focus:ring-emerald-200"
-                    >{{ old('catatan') }}</textarea>
+                    >{{ old('note') }}</textarea>
 
                     <div class="absolute right-4 bottom-3 text-sm text-slate-500">
                         <span id="sgCatLen">0</span>/30
                     </div>
                 </div>
 
-                @error('catatan') <div class="text-sm text-rose-600 mt-2">{{ $message }}</div> @enderror
+                @error('note') <div class="text-sm text-rose-600 mt-2">{{ $message }}</div> @enderror
             </div>
 
         </div>
@@ -167,7 +167,7 @@
 @push('scripts')
 <script>
     // counter catatan
-    const cat = document.getElementById('sgCatatan');
+    const cat = document.getElementById('sgNote');
     const catLen = document.getElementById('sgCatLen');
 
     function updateLen(){
@@ -177,9 +177,9 @@
     cat.addEventListener('input', updateLen);
 
     // preview foto + hide plus icon
-    const input = document.getElementById('sgFotoInput');
-    const preview = document.getElementById('sgFotoPreview');
-    const plus = document.getElementById('sgFotoPlus');
+    const input = document.getElementById('sgImageInput');
+    const preview = document.getElementById('sgImagePreview');
+    const plus = document.getElementById('sgImagePlus');
 
     input.addEventListener('change', function(){
         const file = this.files && this.files[0];

@@ -41,37 +41,31 @@ class SavingGoalController extends Controller
         return view('saving_goals.create');
     }
 
-    /**
-     * Menerima field dari Blade:
-     * nama, target_nominal, tanggal_mulai, tanggal_selesai, catatan, foto
-     * lalu di-map ke kolom model:
-     * title, target_amount, start_date, end_date, note, image_path
-     */
     public function store(Request $request)
     {
         $uid = $this->uid();
 
         $validated = $request->validate([
-            'nama'           => ['required', 'string', 'max:120'],
-            'target_nominal' => ['required', 'numeric', 'min:1'],
-            'tanggal_mulai'  => ['nullable', 'date'],
-            'tanggal_selesai'=> ['nullable', 'date', 'after_or_equal:tanggal_mulai'],
-            'catatan'        => ['nullable', 'string', 'max:30'],
-            'foto'           => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:3072'],
+            'name'           => ['required', 'string', 'max:120'],
+            'target_amount' => ['required', 'numeric', 'min:1'],
+            'start_date'  => ['nullable', 'date'],
+            'end_date'=> ['nullable', 'date', 'after_or_equal:start_date'],
+            'note'        => ['nullable', 'string', 'max:30'],
+            'image'           => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:3072'],
         ]);
 
         $data = [
             'user_id'        => $uid,
             'type'           => 'Tabungan Bebas',
-            'title'          => $validated['nama'],
-            'target_amount'  => $validated['target_nominal'],
-            'start_date'     => $validated['tanggal_mulai'] ?? null,
-            'end_date'       => $validated['tanggal_selesai'] ?? null,
-            'note'           => $validated['catatan'] ?? null,
+            'title'          => $validated['name'],
+            'target_amount'  => $validated['target_amount'],
+            'start_date'     => $validated['start_date'] ?? null,
+            'end_date'       => $validated['end_date'] ?? null,
+            'note'           => $validated['note'] ?? null,
         ];
 
-        if ($request->hasFile('foto')) {
-            $data['image_path'] = $request->file('foto')->store('saving_goals', 'public');
+        if ($request->hasFile('image')) {
+            $data['image_path'] = $request->file('image')->store('saving_goals', 'public');
         }
 
         $goal = SavingGoal::create($data);
@@ -114,22 +108,32 @@ class SavingGoalController extends Controller
         $uid = $this->uid();
         abort_if($saving_goal->user_id !== $uid, 403);
 
-        // ✅ Ikutin naming dari Blade edit (kalau sama kayak create)
+        // 1. Validasi Input (Gunakan nama field sesuai form blade)
         $validated = $request->validate([
-            'nama'    => ['required', 'string', 'max:120'],
-            'catatan' => ['nullable', 'string', 'max:30'],
-            'foto'    => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:3072'],
+            'nama'           => ['required', 'string', 'max:120'],
+            'target_nominal' => ['required', 'numeric', 'min:1'],
+            'tanggal_mulai'  => ['nullable', 'date'],
+            'tanggal_selesai'=> ['nullable', 'date', 'after_or_equal:tanggal_mulai'],
+            'catatan'        => ['nullable', 'string', 'max:30'],
+            'foto'           => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:3072'],
         ]);
 
+        // 2. Mapping data ke Database
         $data = [
-            'title' => $validated['nama'],
-            'note'  => $validated['catatan'] ?? null,
+            'title'         => $validated['nama'],
+            'target_amount' => $validated['target_nominal'],
+            'start_date'    => $validated['tanggal_mulai'] ?? null,
+            'end_date'      => $validated['tanggal_selesai'] ?? null,
+            'note'          => $validated['catatan'] ?? null,
         ];
 
+        // 3. Handle Ganti Foto
         if ($request->hasFile('foto')) {
+            // Hapus foto lama jika ada
             if ($saving_goal->image_path) {
                 Storage::disk('public')->delete($saving_goal->image_path);
             }
+            // Simpan foto baru
             $data['image_path'] = $request->file('foto')->store('saving_goals', 'public');
         }
 
@@ -137,9 +141,9 @@ class SavingGoalController extends Controller
 
         return redirect()
             ->route('saving_goals.show', $saving_goal)
-            ->with('success', 'Target berhasil diupdate.');
+            ->with('success', 'Target berhasil diperbarui.');
     }
-
+    
     public function destroy(SavingGoal $saving_goal)
     {
         $uid = $this->uid();

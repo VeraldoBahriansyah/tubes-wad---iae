@@ -27,18 +27,12 @@ Route::prefix('auth')->group(function () {
 Route::middleware('auth:sanctum')->group(function () {
 
     // ===== SAVING GOALS =====
-    // CRUD saving goals
-    Route::get   ('/saving-goals',               [SavingGoalApiController::class, 'index']);   // list
-    Route::post  ('/saving-goals',               [SavingGoalApiController::class, 'store']);   // create
-    Route::get   ('/saving-goals/{saving_goal}', [SavingGoalApiController::class, 'show']);    // detail
-    Route::put   ('/saving-goals/{saving_goal}', [SavingGoalApiController::class, 'update']);  // update
-    Route::delete('/saving-goals/{saving_goal}', [SavingGoalApiController::class, 'destroy']); // delete
+    Route::get('/saving-goals', [SavingGoalApiController::class, 'index']);
+    Route::post('/saving-goals', [SavingGoalApiController::class, 'store']);
+    Route::apiResource('saving-goals', SavingGoalApiController::class);
+    Route::get('saving-goals/{saving_goal}/progress', [SavingGoalApiController::class, 'progress']);
+    Route::post('saving-goals/{saving_goal}/deposits', [SavingGoalDepositApiController::class, 'store']);
 
-    // tambah tabungan ke saving goal tertentu
-    Route::post(
-        '/saving-goals/{saving_goal}/deposit',
-        [SavingGoalDepositApiController::class, 'store']
-    );
 
     // ===== INCOME (PEMASUKAN) =====
     Route::get('/income/summary', [IncomeController::class, 'summary']);          // GET  /api/income/summary

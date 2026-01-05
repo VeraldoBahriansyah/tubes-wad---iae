@@ -4,7 +4,7 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInit19b21fff8d5a641822e8695dec1c544a
+class ComposerStaticInit8f387a0734f3bf879214e4aa2fca6e2f
 {
     public static $files = array (
         '6e3fae29631ef280660b3cdad06f25a8' => __DIR__ . '/..' . '/symfony/deprecation-contracts/function.php',
@@ -540,6 +540,8 @@ class ComposerStaticInit19b21fff8d5a641822e8695dec1c544a
         'App\\Http\\Controllers\\Api\\AuthController' => __DIR__ . '/../..' . '/app/Http/Controllers/Api/AuthController.php',
         'App\\Http\\Controllers\\Api\\ExpenseController' => __DIR__ . '/../..' . '/app/Http/Controllers/Api/ExpenseController.php',
         'App\\Http\\Controllers\\Api\\IncomeController' => __DIR__ . '/../..' . '/app/Http/Controllers/Api/IncomeController.php',
+        'App\\Http\\Controllers\\Api\\SavingGoalApiController' => __DIR__ . '/../..' . '/app/Http/Controllers/Api/SavingGoalApiController.php',
+        'App\\Http\\Controllers\\Api\\SavingGoalDepositApiController' => __DIR__ . '/../..' . '/app/Http/Controllers/Api/SavingGoalDepositApiController.php',
         'App\\Http\\Controllers\\AuthWebController' => __DIR__ . '/../..' . '/app/Http/Controllers/AuthWebController.php',
         'App\\Http\\Controllers\\BudgetController' => __DIR__ . '/../..' . '/app/Http/Controllers/BudgetController.php',
         'App\\Http\\Controllers\\Controller' => __DIR__ . '/../..' . '/app/Http/Controllers/Controller.php',
@@ -6840,9 +6842,9 @@ class ComposerStaticInit19b21fff8d5a641822e8695dec1c544a
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInit19b21fff8d5a641822e8695dec1c544a::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInit19b21fff8d5a641822e8695dec1c544a::$prefixDirsPsr4;
-            $loader->classMap = ComposerStaticInit19b21fff8d5a641822e8695dec1c544a::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInit8f387a0734f3bf879214e4aa2fca6e2f::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInit8f387a0734f3bf879214e4aa2fca6e2f::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInit8f387a0734f3bf879214e4aa2fca6e2f::$classMap;
 
         }, null, ClassLoader::class);
     }
