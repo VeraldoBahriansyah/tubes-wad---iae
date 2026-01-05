@@ -8,6 +8,8 @@ $baseDir = dirname($vendorDir);
 return array(
     'App\\Http\\Controllers\\AccountController' => $baseDir . '/app/Http/Controllers/AccountController.php',
     'App\\Http\\Controllers\\Api\\AuthController' => $baseDir . '/app/Http/Controllers/Api/AuthController.php',
+    'App\\Http\\Controllers\\Api\\BudgetApiController' => $baseDir . '/app/Http/Controllers/Api/BudgetApiController.php',
+    'App\\Http\\Controllers\\Api\\DashboardApiController' => $baseDir . '/app/Http/Controllers/Api/DashboardApiController.php',
     'App\\Http\\Controllers\\Api\\ExpenseController' => $baseDir . '/app/Http/Controllers/Api/ExpenseController.php',
     'App\\Http\\Controllers\\Api\\IncomeController' => $baseDir . '/app/Http/Controllers/Api/IncomeController.php',
     'App\\Http\\Controllers\\Api\\SavingGoalApiController' => $baseDir . '/app/Http/Controllers/Api/SavingGoalApiController.php',

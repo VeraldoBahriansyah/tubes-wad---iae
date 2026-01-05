@@ -10,11 +10,23 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class SavingGoalController extends Controller
 {
+    /**
+     * Ambil ID user yang sedang login.
+     * Route sudah dibungkus middleware 'auth',
+     * jadi kalau tidak ada user -> 401.
+     */
     private function uid(): int
     {
-        return (int) (auth()->id() ?? 1);
+        if (! auth()->check()) {
+            abort(401); // Unauthorized
+        }
+
+        return (int) auth()->id();
     }
 
+    /**
+     * List semua target tabungan milik user + progress ringkas.
+     */
     public function index()
     {
         $uid = $this->uid();
@@ -36,38 +48,42 @@ class SavingGoalController extends Controller
         return view('saving_goals.index', compact('goals'));
     }
 
+    /**
+     * Form buat target tabungan baru.
+     */
     public function create()
     {
         return view('saving_goals.create');
     }
 
     /**
-     * Menerima field dari Blade:
-     * nama, target_nominal, tanggal_mulai, tanggal_selesai, catatan, foto
-     * lalu di-map ke kolom model:
-     * title, target_amount, start_date, end_date, note, image_path
+     * Simpan target tabungan baru.
+     * Field dari Blade:
+     * - nama, target_nominal, tanggal_mulai, tanggal_selesai, catatan, foto
+     * Di-mapping ke kolom model:
+     * - title, target_amount, start_date, end_date, note, image_path
      */
     public function store(Request $request)
     {
         $uid = $this->uid();
 
         $validated = $request->validate([
-            'nama'           => ['required', 'string', 'max:120'],
-            'target_nominal' => ['required', 'numeric', 'min:1'],
-            'tanggal_mulai'  => ['nullable', 'date'],
-            'tanggal_selesai'=> ['nullable', 'date', 'after_or_equal:tanggal_mulai'],
-            'catatan'        => ['nullable', 'string', 'max:30'],
-            'foto'           => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:3072'],
+            'nama'            => ['required', 'string', 'max:120'],
+            'target_nominal'  => ['required', 'numeric', 'min:1'],
+            'tanggal_mulai'   => ['nullable', 'date'],
+            'tanggal_selesai' => ['nullable', 'date', 'after_or_equal:tanggal_mulai'],
+            'catatan'         => ['nullable', 'string', 'max:30'],
+            'foto'            => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:3072'],
         ]);
 
         $data = [
-            'user_id'        => $uid,
-            'type'           => 'Tabungan Bebas',
-            'title'          => $validated['nama'],
-            'target_amount'  => $validated['target_nominal'],
-            'start_date'     => $validated['tanggal_mulai'] ?? null,
-            'end_date'       => $validated['tanggal_selesai'] ?? null,
-            'note'           => $validated['catatan'] ?? null,
+            'user_id'       => $uid,
+            'type'          => 'Tabungan Bebas',
+            'title'         => $validated['nama'],
+            'target_amount' => $validated['target_nominal'],
+            'start_date'    => $validated['tanggal_mulai'] ?? null,
+            'end_date'      => $validated['tanggal_selesai'] ?? null,
+            'note'          => $validated['catatan'] ?? null,
         ];
 
         if ($request->hasFile('foto')) {
@@ -81,14 +97,19 @@ class SavingGoalController extends Controller
             ->with('success', 'Target tabungan berhasil dibuat.');
     }
 
+    /**
+     * Detail 1 saving goal + list deposit + progress.
+     */
     public function show(SavingGoal $saving_goal)
     {
         $uid = $this->uid();
         abort_if($saving_goal->user_id !== $uid, 403);
 
-        $saving_goal->load(['deposits' => function ($q) {
-            $q->orderByDesc('date')->orderByDesc('id');
-        }]);
+        $saving_goal->load([
+            'deposits' => function ($q) {
+                $q->orderByDesc('date')->orderByDesc('id');
+            },
+        ]);
 
         $saved    = (int) $saving_goal->deposits->sum('amount');
         $target   = max(1, (int) $saving_goal->target_amount);
@@ -101,6 +122,9 @@ class SavingGoalController extends Controller
         ]);
     }
 
+    /**
+     * Form edit target tabungan.
+     */
     public function edit(SavingGoal $saving_goal)
     {
         $uid = $this->uid();
@@ -109,12 +133,15 @@ class SavingGoalController extends Controller
         return view('saving_goals.edit', ['goal' => $saving_goal]);
     }
 
+    /**
+     * Update judul / catatan / foto saving goal.
+     */
     public function update(Request $request, SavingGoal $saving_goal)
     {
         $uid = $this->uid();
         abort_if($saving_goal->user_id !== $uid, 403);
 
-        // ✅ Ikutin naming dari Blade edit (kalau sama kayak create)
+        // ikuti naming dari Blade edit (sama seperti create)
         $validated = $request->validate([
             'nama'    => ['required', 'string', 'max:120'],
             'catatan' => ['nullable', 'string', 'max:30'],
@@ -130,7 +157,10 @@ class SavingGoalController extends Controller
             if ($saving_goal->image_path) {
                 Storage::disk('public')->delete($saving_goal->image_path);
             }
-            $data['image_path'] = $request->file('foto')->store('saving_goals', 'public');
+
+            $data['image_path'] = $request
+                ->file('foto')
+                ->store('saving_goals', 'public');
         }
 
         $saving_goal->update($data);
@@ -140,6 +170,9 @@ class SavingGoalController extends Controller
             ->with('success', 'Target berhasil diupdate.');
     }
 
+    /**
+     * Hapus saving goal (+hapus foto kalau ada).
+     */
     public function destroy(SavingGoal $saving_goal)
     {
         $uid = $this->uid();
@@ -156,43 +189,49 @@ class SavingGoalController extends Controller
             ->with('success', 'Target berhasil dihapus.');
     }
 
+    /**
+     * Export daftar saving goal user ke CSV.
+     */
     public function exportCsv(): StreamedResponse
-{
-    $goals = SavingGoal::with('deposits')->get();
+    {
+        $uid = $this->uid();
 
-    $filename = 'target_tabungan.csv';
+        $goals = SavingGoal::where('user_id', $uid)
+            ->with('deposits')
+            ->orderByDesc('id')
+            ->get();
 
-    $headers = [
-        'Content-Type' => 'text/csv',
-        'Content-Disposition' => "attachment; filename=\"$filename\"",
-    ];
+        $filename = 'target_tabungan_' . now()->format('Ymd_His') . '.csv';
 
-    return response()->stream(function () use ($goals) {
-        $handle = fopen('php://output', 'w');
+        $headers = [
+            'Content-Type'        => 'text/csv',
+            'Content-Disposition' => "attachment; filename=\"{$filename}\"",
+        ];
 
-        // HEADER CSV
-        fputcsv($handle, [
-            'Judul',
-            'Target',
-            'Terkumpul',
-            'Progress (%)',
-            'Jumlah Setoran'
-        ]);
+        return response()->stream(function () use ($goals) {
+            $handle = fopen('php://output', 'w');
 
-        // DATA
-        foreach ($goals as $goal) {
+            // HEADER CSV
             fputcsv($handle, [
-                $goal->title,
-                $goal->target_amount,
-                $goal->saved_amount,
-                $goal->progress_percent,
-                $goal->deposits->count(),
+                'Judul',
+                'Target',
+                'Terkumpul',
+                'Progress (%)',
+                'Jumlah Setoran',
             ]);
-        }
 
-        fclose($handle);
-    }, 200, $headers);
+            // DATA
+            foreach ($goals as $goal) {
+                fputcsv($handle, [
+                    $goal->title,
+                    $goal->target_amount,
+                    $goal->saved_amount,       // accessor dari model
+                    $goal->progress_percent,   // accessor dari model
+                    $goal->deposits->count(),
+                ]);
+            }
+
+            fclose($handle);
+        }, 200, $headers);
+    }
 }
-
-}
-

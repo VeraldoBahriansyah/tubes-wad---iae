@@ -10,11 +10,23 @@ use Illuminate\Support\Facades\DB;
 
 class ExpenseController extends Controller
 {
+    /**
+     * Ambil ID user dari token Sanctum.
+     */
     private function uid(): int
     {
-        return (int) auth()->id();
+        $id = auth()->id();
+
+        if ($id === null) {
+            abort(401); // Unauthorized
+        }
+
+        return (int) $id;
     }
 
+    /**
+     * List pengeluaran dengan filter & pagination.
+     */
     public function index(Request $request)
     {
         $uid = $this->uid();
@@ -23,24 +35,38 @@ class ExpenseController extends Controller
             ->where('user_id', $uid)
             ->with(['account:id,name,type,balance']);
 
-        if ($request->filled('account_id')) $q->where('account_id', $request->account_id);
-        if ($request->filled('kategori'))   $q->where('kategori', $request->kategori);
-        if ($request->filled('metode'))     $q->where('metode', $request->metode);
+        if ($request->filled('account_id')) {
+            $q->where('account_id', $request->account_id);
+        }
+        if ($request->filled('kategori')) {
+            $q->where('kategori', $request->kategori);
+        }
+        if ($request->filled('metode')) {
+            $q->where('metode', $request->metode);
+        }
 
         if ($request->filled('period')) {
             [$y, $m] = explode('-', $request->period);
-            $q->whereYear('tanggal', (int)$y)->whereMonth('tanggal', (int)$m);
+            $q->whereYear('tanggal', (int) $y)->whereMonth('tanggal', (int) $m);
         }
 
-        if ($request->filled('date_from')) $q->whereDate('tanggal', '>=', $request->date_from);
-        if ($request->filled('date_to'))   $q->whereDate('tanggal', '<=', $request->date_to);
+        if ($request->filled('date_from')) {
+            $q->whereDate('tanggal', '>=', $request->date_from);
+        }
+        if ($request->filled('date_to')) {
+            $q->whereDate('tanggal', '<=', $request->date_to);
+        }
 
-        $data = $q->orderByDesc('tanggal')->orderByDesc('id')
-            ->paginate((int) ($request->get('per_page', 10)));
+        $data = $q->orderByDesc('tanggal')
+            ->orderByDesc('id')
+            ->paginate((int) $request->get('per_page', 10));
 
         return response()->json($data);
     }
 
+    /**
+     * Tambah pengeluaran baru + update saldo akun (-).
+     */
     public function store(Request $request)
     {
         $uid = $this->uid();
@@ -50,7 +76,7 @@ class ExpenseController extends Controller
             'kategori'   => ['required', 'string', 'max:100'],
             'metode'     => ['required', 'string', 'max:50'],
             'tanggal'    => ['required', 'date'],
-            'nominal'    => ['required', 'numeric', 'min:0.01'], // pengeluaran decimal(15,2)
+            'nominal'    => ['required', 'numeric', 'min:0.01'], // decimal(15,2)
             'catatan'    => ['nullable', 'string', 'max:500'],
         ]);
 
@@ -59,7 +85,6 @@ class ExpenseController extends Controller
             ->firstOrFail();
 
         $created = DB::transaction(function () use ($data, $uid, $account) {
-
             $expense = Pengeluaran::create([
                 'user_id'    => $uid,
                 'account_id' => $data['account_id'],
@@ -71,7 +96,7 @@ class ExpenseController extends Controller
             ]);
 
             // update saldo akun (-)
-            $account->balance = (float)$account->balance - (float)$data['nominal'];
+            $account->balance = (float) $account->balance - (float) $data['nominal'];
             $account->save();
 
             return $expense->load('account:id,name,type,balance');
@@ -83,14 +108,22 @@ class ExpenseController extends Controller
         ], 201);
     }
 
+    /**
+     * Detail satu pengeluaran.
+     */
     public function show(Pengeluaran $expense)
     {
         $uid = $this->uid();
         abort_if($expense->user_id !== $uid, 403);
 
-        return response()->json($expense->load('account:id,name,type,balance'));
+        return response()->json(
+            $expense->load('account:id,name,type,balance')
+        );
     }
 
+    /**
+     * Update pengeluaran + rekonsiliasi saldo akun.
+     */
     public function update(Request $request, Pengeluaran $expense)
     {
         $uid = $this->uid();
@@ -109,24 +142,26 @@ class ExpenseController extends Controller
             ->where('user_id', $uid)
             ->firstOrFail();
 
-        DB::transaction(function () use ($expense, $data, $newAccount) {
+        DB::transaction(function () use ($expense, $data, $newAccount, $uid) {
             $oldAccountId = (int) $expense->account_id;
             $oldNominal   = (float) $expense->nominal;
 
-            if ($oldAccountId !== (int)$data['account_id']) {
-                $oldAccount = Account::findOrFail($oldAccountId);
+            if ($oldAccountId !== (int) $data['account_id']) {
+                $oldAccount = Account::where('id', $oldAccountId)
+                    ->where('user_id', $uid)
+                    ->firstOrFail();
 
                 // balikin dulu pengeluaran lama ke akun lama (+)
-                $oldAccount->balance = (float)$oldAccount->balance + $oldNominal;
+                $oldAccount->balance = (float) $oldAccount->balance + $oldNominal;
                 $oldAccount->save();
 
                 // kurangi pengeluaran baru di akun baru (-)
-                $newAccount->balance = (float)$newAccount->balance - (float)$data['nominal'];
+                $newAccount->balance = (float) $newAccount->balance - (float) $data['nominal'];
                 $newAccount->save();
             } else {
                 // akun sama: delta pengeluaran
-                $delta = (float)$data['nominal'] - $oldNominal; // kalau naik, saldo berkurang lagi
-                $newAccount->balance = (float)$newAccount->balance - $delta;
+                $delta = (float) $data['nominal'] - $oldNominal; // kalau naik, saldo berkurang lagi
+                $newAccount->balance = (float) $newAccount->balance - $delta;
                 $newAccount->save();
             }
 
@@ -146,24 +181,34 @@ class ExpenseController extends Controller
         ]);
     }
 
+    /**
+     * Hapus pengeluaran + rollback saldo akun.
+     */
     public function destroy(Pengeluaran $expense)
     {
         $uid = $this->uid();
         abort_if($expense->user_id !== $uid, 403);
 
-        DB::transaction(function () use ($expense) {
-            $account = Account::findOrFail($expense->account_id);
+        DB::transaction(function () use ($expense, $uid) {
+            $account = Account::where('id', $expense->account_id)
+                ->where('user_id', $uid)
+                ->firstOrFail();
 
             // reverse saldo (+) karena expense dibatalkan
-            $account->balance = (float)$account->balance + (float)$expense->nominal;
+            $account->balance = (float) $account->balance + (float) $expense->nominal;
             $account->save();
 
             $expense->delete();
         });
 
-        return response()->json(['message' => 'Pengeluaran berhasil dihapus']);
+        return response()->json([
+            'message' => 'Pengeluaran berhasil dihapus',
+        ]);
     }
 
+    /**
+     * Ringkasan total pengeluaran dalam periode tertentu.
+     */
     public function summary(Request $request)
     {
         $uid = $this->uid();
@@ -172,19 +217,26 @@ class ExpenseController extends Controller
 
         if ($request->filled('period')) {
             [$y, $m] = explode('-', $request->period);
-            $q->whereYear('tanggal', (int)$y)->whereMonth('tanggal', (int)$m);
+            $q->whereYear('tanggal', (int) $y)->whereMonth('tanggal', (int) $m);
         }
-        if ($request->filled('date_from')) $q->whereDate('tanggal', '>=', $request->date_from);
-        if ($request->filled('date_to'))   $q->whereDate('tanggal', '<=', $request->date_to);
+        if ($request->filled('date_from')) {
+            $q->whereDate('tanggal', '>=', $request->date_from);
+        }
+        if ($request->filled('date_to')) {
+            $q->whereDate('tanggal', '<=', $request->date_to);
+        }
 
         $total = (float) $q->sum('nominal');
 
         return response()->json([
-            'period' => $request->get('period'),
+            'period'        => $request->get('period'),
             'total_expense' => $total,
         ]);
     }
 
+    /**
+     * Ringkasan pengeluaran per kategori.
+     */
     public function byCategory(Request $request)
     {
         $uid = $this->uid();
@@ -193,10 +245,14 @@ class ExpenseController extends Controller
 
         if ($request->filled('period')) {
             [$y, $m] = explode('-', $request->period);
-            $q->whereYear('tanggal', (int)$y)->whereMonth('tanggal', (int)$m);
+            $q->whereYear('tanggal', (int) $y)->whereMonth('tanggal', (int) $m);
         }
-        if ($request->filled('date_from')) $q->whereDate('tanggal', '>=', $request->date_from);
-        if ($request->filled('date_to'))   $q->whereDate('tanggal', '<=', $request->date_to);
+        if ($request->filled('date_from')) {
+            $q->whereDate('tanggal', '>=', $request->date_from);
+        }
+        if ($request->filled('date_to')) {
+            $q->whereDate('tanggal', '<=', $request->date_to);
+        }
 
         $rows = $q->selectRaw('kategori, SUM(nominal) as total')
             ->groupBy('kategori')
@@ -205,7 +261,7 @@ class ExpenseController extends Controller
 
         return response()->json([
             'period' => $request->get('period'),
-            'data' => $rows,
+            'data'   => $rows,
         ]);
     }
 }

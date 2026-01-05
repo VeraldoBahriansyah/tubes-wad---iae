@@ -10,6 +10,9 @@ use Illuminate\Validation\Rules\Password;
 
 class AuthController extends Controller
 {
+    /**
+     * REGISTER USER BARU
+     */
     public function register(Request $request)
     {
         $data = $request->validate([
@@ -37,6 +40,9 @@ class AuthController extends Controller
         ], 201);
     }
 
+    /**
+     * LOGIN USER
+     */
     public function login(Request $request)
     {
         $data = $request->validate([
@@ -46,13 +52,14 @@ class AuthController extends Controller
 
         $user = User::where('email', $data['email'])->first();
 
-        if (!$user || !Hash::check($data['password'], $user->password)) {
+        // Jika user tidak ditemukan atau password salah
+        if (! $user || ! Hash::check($data['password'], $user->password)) {
             return response()->json([
                 'message' => 'Email atau password salah',
-            ], 422);
+            ], 401); // lebih tepat 401
         }
 
-        // optional: biar 1 device 1 token
+        // Opsional -> pastikan hanya 1 token aktif
         $user->tokens()->delete();
 
         $token = $user->createToken('api-token')->plainTextToken;
@@ -68,9 +75,11 @@ class AuthController extends Controller
         ]);
     }
 
+    /**
+     * LOGOUT (REVOKE TOKEN SAAT INI)
+     */
     public function logout(Request $request)
     {
-        // revoke token yang dipakai sekarang
         $request->user()->currentAccessToken()?->delete();
 
         return response()->json([
@@ -78,6 +87,9 @@ class AuthController extends Controller
         ]);
     }
 
+    /**
+     * PROFILE USER YANG LOGIN
+     */
     public function profile(Request $request)
     {
         $u = $request->user();
@@ -89,6 +101,9 @@ class AuthController extends Controller
         ]);
     }
 
+    /**
+     * UPDATE PROFILE USER
+     */
     public function update(Request $request)
     {
         $user = $request->user();
@@ -102,9 +117,11 @@ class AuthController extends Controller
         if (array_key_exists('name', $data) && $data['name'] !== null) {
             $user->name = $data['name'];
         }
+
         if (array_key_exists('email', $data) && $data['email'] !== null) {
             $user->email = $data['email'];
         }
+
         if (array_key_exists('password', $data) && $data['password'] !== null) {
             $user->password = Hash::make($data['password']);
         }
@@ -113,7 +130,7 @@ class AuthController extends Controller
 
         return response()->json([
             'message' => 'Profile berhasil diupdate',
-            'user' => [
+            'user'    => [
                 'id'    => $user->id,
                 'name'  => $user->name,
                 'email' => $user->email,
