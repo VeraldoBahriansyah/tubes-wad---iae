@@ -37,7 +37,7 @@
 <div class="space-y-6">
     @forelse($goals as $g)
         <a href="{{ route('saving_goals.show', $g) }}"
-           class="block bg-[#F3F4F6] border border-slate-300 rounded-3xl shadow-sm hover:shadow-md transition overflow-hidden group">
+           class="block bg-[#ffffff] border border-slate-300 rounded-3xl shadow-sm hover:shadow-md transition overflow-hidden group">
             <div class="p-6 flex flex-col sm:flex-row gap-6 items-start">
                 
                 {{-- Image Thumbnail --}}
@@ -69,7 +69,7 @@
                         {{-- 3. ✅ CATATAN (Disebelah kanan nama) --}}
                         @if($g->note)
                             <span class="text-slate-400 hidden sm:inline">•</span>
-                            <span class="text-sm text-slate-500 italic truncate max-w-[200px]" title="{{ $g->note }}">
+                            <span class="text-sm text-slate-500 truncate max-w-[200px]" title="{{ $g->note }}">
                                 {{ $g->note }}
                             </span>
                         @endif

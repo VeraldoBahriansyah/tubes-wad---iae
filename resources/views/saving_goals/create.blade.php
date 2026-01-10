@@ -6,17 +6,24 @@
     <div class="text-sm text-slate-400 flex items-center gap-2">
         <i class="ph ph-house"></i>
         <span class="opacity-60">›</span>
-        <span class="text-slate-500">Target Tabungan</span>
+        <a href="{{ route('saving_goals.index') }}" class="text-slate-500 hover:text-slate-700">Target Tabungan</a>
+        <span class="opacity-60">›</span>
+        <span class="text-slate-500">Tambah Target Tabungan</span>
     </div>
-    <h1 class="text-3xl font-bold text-slate-900 mt-2">Tambah Target Tabungan</h1>
-    <p class="text-sm text-slate-500">Tambah target tabungan kamu</p>
+
+    <div class="flex items-center gap-3 mt-2">
+        <a href="{{ route('saving_goals.index') }}" class="text-slate-700 hover:text-slate-900 flex items-center">
+            <i class="ph ph-arrow-left text-xl"></i>
+        </a>
+        <h1 class="text-3xl font-bold text-slate-900">Tambah Target Tabungan</h1>
+    </div>
 </div>
 
 {{-- ✅ FORM + route harus sesuai route:list: saving_goals.store --}}
 <form method="POST"
       action="{{ route('saving_goals.store') }}"
       enctype="multipart/form-data"
-      class="max-w-5xl">
+      class="w-full max-w-none">
     @csrf
 
     <div class="bg-white border border-slate-200 rounded-[28px] overflow-hidden shadow-sm">
@@ -30,6 +37,9 @@
 
         {{-- Body --}}
         <div class="px-8 py-7 space-y-6">
+
+            {{-- Informasi --}}
+            <div class="text-xs text-slate-400">Informasi</div>
 
             {{-- Nama Target --}}
             <div class="border-b border-slate-200 pb-3">
@@ -106,29 +116,19 @@
                 @error('end_date') <div class="text-sm text-rose-600 mt-2">{{ $message }}</div> @enderror
             </div>
 
-            {{-- Upload Foto --}}
-            <div class="pt-2">
-                <div class="text-sm text-slate-400 mb-2">Tambah Foto</div>
-
-                {{-- input file hidden --}}
-                <input id="sgImageInput" type="file" name="image" accept="image/*" class="hidden">
-
-                {{-- clickable area --}}
-                <label for="sgImageInput"
-                       class="block w-full h-[56px] rounded-2xl border border-slate-300 bg-slate-50
-                              hover:bg-slate-100 transition cursor-pointer relative overflow-hidden">
-
-                    {{-- ✅ ikon + (muncul kalau belum ada preview) --}}
-                    <div id="sgImagePlus" class="absolute inset-0 flex items-center justify-center text-slate-500">
-                        <i class="ph ph-plus text-2xl"></i>
+            {{-- Foto --}}
+            <div>
+                <div class="text-sm text-slate-500 mb-2">Tambah Foto (Opsional)</div>
+                <label class="block border border-slate-300 rounded-2xl h-[56px] bg-transparent cursor-pointer overflow-hidden relative hover:bg-slate-200 transition">
+                    <input type="file" name="image" class="hidden" accept="image/*" id="createFotoInput">
+                    
+                    <div class="h-full flex items-center justify-center text-slate-500 gap-2">
+                        <i class="ph ph-camera text-xl"></i>
+                        <span id="createFotoLabel" class="text-sm">Klik untuk upload foto</span>
                     </div>
-
-                    {{-- preview image (muncul setelah pilih file) --}}
-                    <img id="sgImagePreview" class="hidden w-full h-full object-cover" alt="Preview foto">
                 </label>
-
-                @error('image') <div class="text-sm text-rose-600 mt-2">{{ $message }}</div> @enderror
-            </div>
+            @error('foto') <div class="text-sm text-rose-600 mt-1">{{ $message }}</div> @enderror
+        </div>
 
             {{-- Catatan --}}
             <div>
@@ -177,9 +177,17 @@
     cat.addEventListener('input', updateLen);
 
     // preview foto + hide plus icon
-    const input = document.getElementById('sgImageInput');
-    const preview = document.getElementById('sgImagePreview');
-    const plus = document.getElementById('sgImagePlus');
+    const createFileInput = document.getElementById('createFotoInput');
+    const createFileLabel = document.getElementById('createFotoLabel');
+
+    if (createFileInput && createFileLabel) {
+        createFileInput.addEventListener('change', function () {
+            if (this.files && this.files.length > 0) {
+              createFileLabel.textContent = "File terpilih: " + this.files[0].name;
+              createFileLabel.classList.add('font-semibold', 'text-emerald-700');
+            }
+        });
+    }
 
     input.addEventListener('change', function(){
         const file = this.files && this.files[0];

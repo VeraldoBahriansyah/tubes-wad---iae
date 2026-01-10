@@ -9,6 +9,10 @@ use App\Http\Controllers\Api\ExpenseController;
 use App\Http\Controllers\Api\DashboardApiController;
 use App\Http\Controllers\Api\BudgetApiController;
 
+Route::get('/ping', function () {
+    return response()->json(['ok' => true]);
+});
+
 /*
 |--------------------------------------------------------------------------
 | AUTH (REGISTER / LOGIN)
@@ -50,10 +54,10 @@ Route::middleware('auth:sanctum')->group(function () {
     });
 
     // progress 1 goal (bisa pakai show karena sudah mengembalikan progress juga)
-    Route::get('/goals/{saving_goal}/progress', [SavingGoalApiController::class, 'show']);
+    Route::get('/saving-goals/{saving_goal}/progress', [SavingGoalApiController::class, 'show']);
 
     // kontribusi / setoran ke goal tertentu
-    Route::put('/goals/{saving_goal}/contribute', [SavingGoalDepositApiController::class, 'store']);
+    Route::put('/saving-goals/{saving_goal}/contribute', [SavingGoalDepositApiController::class, 'store']);
 
     // =========================
     // INCOME (PEMASUKAN)

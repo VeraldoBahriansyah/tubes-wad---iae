@@ -9,10 +9,8 @@ use App\Http\Controllers\PengeluaranController;
 use App\Http\Controllers\SavingGoalController;
 use App\Http\Controllers\SavingGoalDepositController;
 use App\Http\Controllers\BudgetController;
+use App\Http\Controllers\DashboardController;
 
-Route::get('/', function () {
-    return redirect()->route('dashboard');
-});
 
 /*
 |--------------------------------------------------------------------------
@@ -36,9 +34,8 @@ Route::middleware('auth')->group(function () {
 
     Route::post('/logout', [AuthWebController::class, 'logout'])->name('logout');
 
-    Route::get('/dashboard', function () {
-        return view('dashboard');
-    })->name('dashboard');
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
 
     // Pemasukan / Akun / Pengeluaran
     Route::resource('pemasukan', PemasukanController::class);

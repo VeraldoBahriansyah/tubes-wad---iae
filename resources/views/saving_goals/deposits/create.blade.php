@@ -30,8 +30,8 @@
 
     <input type="hidden" name="method" id="methodInput" value="{{ $method }}">
 
-    <div class="max-w-4xl">
-        <div class="bg-[#F3F4F6] border border-slate-300 rounded-[28px] shadow-sm overflow-hidden">
+    <div class="w-full">
+        <div class="bg-[#FFFFFF] border border-slate-300 rounded-[28px] shadow-sm overflow-hidden">
             <div class="p-6">
                 <div class="flex flex-col items-center gap-3">
                     <div class="w-[180px] h-[90px] rounded-2xl overflow-hidden bg-slate-200">
@@ -47,10 +47,7 @@
                 </div>
 
                 <div class="mt-6 flex items-center gap-4">
-                    <div class="text-xl font-bold text-slate-900">Simpan</div>
-
-                    <div class="text-slate-400 font-medium">Transfer</div>
-
+                    <div class="text-xl font-bold text-slate-900">Metode</div>
                     <div class="ml-auto flex gap-2">
                         <button type="button" data-method="Simpan" id="btnSimpan"
                                 class="px-4 py-2 rounded-full border border-slate-300 text-sm font-semibold">

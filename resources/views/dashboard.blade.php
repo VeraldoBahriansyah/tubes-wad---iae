@@ -83,21 +83,61 @@
             Pengeluaran 22% <span class="text-slate-400">(Sangat baik)</span>
         </div>
     </div>
+</div>
+
+{{-- QUICK MENU --}}
+    <div class="grid grid-cols-6 gap-4 mb-7">
+
+        <a href="{{ route('pengeluaran.index') }}"
+            class="group bg-white border border-slate-100 rounded-2xl py-4 text-sm font-medium text-slate-600 shadow-sm text-center transition-all duration-200 hover:bg-emerald-50 hover:-translate-y-1 hover:shadow-md">
+                <span class="transition-colors duration-200 group-hover:text-emerald-600">
+                Pengeluaran
+            </span>
+        </a>
+
+        <a href="{{ route('pemasukan.index') }}"
+            class="group bg-white border border-slate-100 rounded-2xl py-4 text-sm font-medium text-slate-600 shadow-sm text-center transition-all duration-200 hover:bg-emerald-50 hover:-translate-y-1 hover:shadow-md">
+                <span class="transition-colors duration-200 group-hover:text-emerald-600">
+                Pemasukan
+            </span>
+        </a>
+
+        <a href="{{ route('accounts.index') }}"
+            class="group bg-white border border-slate-100 rounded-2xl py-4 text-sm font-medium text-slate-600 shadow-sm text-center transition-all duration-200 hover:bg-emerald-50 hover:-translate-y-1 hover:shadow-md">
+                <span class="transition-colors duration-200 group-hover:text-emerald-600">
+                Akun Keuangan
+            </span>
+        </a>
+
+        <a href="{{ route('budgets.index') }}"
+            class="group bg-white border border-slate-100 rounded-2xl py-4 text-sm font-medium text-slate-600 shadow-sm text-center transition-all duration-200 hover:bg-emerald-50 hover:-translate-y-1 hover:shadow-md">
+                <span class="transition-colors duration-200 group-hover:text-emerald-600">
+                Anggaran
+            </span>
+        </a>
+
+    <a href="{{ route('saving_goals.index') }}"
+       class="group bg-white border border-slate-100 rounded-2xl py-4 text-sm font-medium text-slate-600 shadow-sm 
+              text-center transition-all duration-200
+              hover:bg-emerald-50 hover:-translate-y-1 hover:shadow-md">
+        <span class="transition-colors duration-200 group-hover:text-emerald-600">
+            Saving Goals
+        </span>
+    </a>
+
+    <a href="#"
+       class="group bg-white border border-slate-100 rounded-2xl py-4 text-sm font-medium text-slate-600 shadow-sm 
+              text-center transition-all duration-200
+              hover:bg-emerald-50 hover:-translate-y-1 hover:shadow-md">
+        <span class="transition-colors duration-200 group-hover:text-emerald-600">
+            Laporan
+        </span>
+    </a>
 
 </div>
 
 
-{{-- QUICK MENU (kartu-kartu kecil) --}}
-<div class="grid grid-cols-6 gap-4 mb-7">
-    @php
-        $quick = ['Pengeluaran','Pemasukan','Akun Keuangan','Anggaran','Saving Goals','Laporan'];
-    @endphp
-    @foreach($quick as $q)
-        <button class="bg-white border border-slate-100 rounded-2xl py-4 text-sm font-medium text-slate-600 shadow-sm hover:bg-slate-50">
-            {{ $q }}
-        </button>
-    @endforeach
-</div>
+
 
 
 {{-- GRAFIK --}}
@@ -180,27 +220,42 @@
     </div>
 
     {{-- Target Tabungan --}}
-    <div class="bg-white border border-slate-100 rounded-2xl p-5 shadow-sm">
-        <div class="flex items-center justify-between mb-4">
-            <div class="font-semibold">Target Tabungan</div>
-            <a href="#" class="text-xs text-emerald-600 font-medium hover:underline">Lihat semua →</a>
-        </div>
-
-        <div class="text-sm font-semibold">Laptop Baru</div>
-        <div class="mt-4">
-            <div class="flex items-center justify-between text-xs text-slate-400 mb-2">
-                <span>Rp 3.500.000</span>
-                <span class="text-emerald-600 font-semibold">44%</span>
-            </div>
-            <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
-                <div class="h-full w-[44%] bg-emerald-600 rounded-full"></div>
-            </div>
-            <div class="flex items-center justify-between text-xs text-slate-400 mt-2">
-                <span></span>
-                <span>Rp 8.000.000</span>
-            </div>
-        </div>
+<div class="bg-white border border-slate-100 rounded-2xl p-5 shadow-sm">
+    <div class="flex items-center justify-between mb-4">
+        <div class="font-semibold">Target Tabungan</div>
+        <a href="{{ route('saving_goals.index') }}" class="text-xs text-emerald-600 font-medium hover:underline">
+            Lihat semua →
+        </a>
     </div>
+
+    @if($goals->count())
+        @foreach($goals->take(2) as $goal)
+            <div class="mb-4">
+                <div class="text-sm font-semibold">{{ $goal['name'] }}</div>
+                <div class="mt-2">
+                    <div class="flex items-center justify-between text-xs text-slate-400 mb-1">
+                        <span>Rp {{ number_format($goal['saved'],0,',','.') }}</span>
+                        <span class="text-emerald-600 font-semibold">{{ $goal['percent'] }}%</span>
+                    </div>
+
+                    <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+                        <div class="h-full bg-emerald-600 rounded-full" style="width: {{ $goal['percent'] }}%"></div>
+                    </div>
+
+                    <div class="flex items-center justify-between text-xs text-slate-400 mt-1">
+                        <span></span>
+                        <span>Rp {{ number_format($goal['target'],0,',','.') }}</span>
+                    </div>
+                </div>
+            </div>
+        @endforeach
+    @else
+        <div class="text-sm text-slate-400">Belum ada target tabungan</div>
+    @endif
+</div>
+
+
+
 
     {{-- Saldo per Akun --}}
     <div class="bg-white border border-slate-100 rounded-2xl p-5 shadow-sm">
@@ -358,4 +413,54 @@
         }
     });
 </script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    fetch('/api/dashboard/goals-progress', {
+        headers: {
+            'Accept': 'application/json',
+            'Authorization': 'Bearer {{ auth()->user()->currentAccessToken()?->plainTextToken }}'
+        }
+    })
+    .then(res => res.json())
+    .then(res => {
+        const container = document.getElementById('savingGoalsContainer');
+        container.innerHTML = '';
+
+        if (!res.data || res.data.length === 0) {
+            container.innerHTML = `<div class="text-sm text-slate-400">Belum ada target tabungan</div>`;
+            return;
+        }
+
+        res.data.forEach(goal => {
+            const percent = Math.round(goal.progress_percent);
+            const html = `
+                <div>
+                    <div class="text-sm font-semibold">${goal.name}</div>
+                    <div class="mt-4">
+                        <div class="flex items-center justify-between text-xs text-slate-400 mb-2">
+                            <span>Rp ${goal.saved_amount.toLocaleString('id-ID')}</span>
+                            <span class="text-emerald-600 font-semibold">${percent}%</span>
+                        </div>
+                        <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+                            <div class="h-full bg-emerald-600 rounded-full" style="width: ${percent}%"></div>
+                        </div>
+                        <div class="flex items-center justify-between text-xs text-slate-400 mt-2">
+                            <span></span>
+                            <span>Rp ${goal.target_amount.toLocaleString('id-ID')}</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+            container.insertAdjacentHTML('beforeend', html);
+        });
+    })
+    .catch(err => {
+        console.error(err);
+        document.getElementById('savingGoalsContainer').innerHTML =
+            `<div class="text-sm text-rose-500">Gagal memuat target tabungan</div>`;
+    });
+});
+</script>
+
 @endpush

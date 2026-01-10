@@ -56,12 +56,22 @@ class SavingGoalDepositController extends Controller
             'date'       => ['required', 'date'],
             'method'     => ['required', 'in:Simpan,Transfer'],
             'note'       => ['nullable', 'string', 'max:255'],
-            'account_id' => ['nullable', 'integer'],
+            'account_id' => ['nullable', 'in:bank,ewallet,cash'],
         ]);
 
         $data['user_id']        = $uid;
         $data['saving_goal_id'] = $saving_goal->id;
         $data['amount']         = (float) $data['amount'];
+
+        if ($data['method'] === 'Transfer' && empty($data['account_id'])) {
+        return back()
+            ->withErrors(['account_id' => 'Akun wajib dipilih untuk metode Transfer.'])
+            ->withInput();
+        }
+
+        if ($data['method'] === 'Simpan') {
+            $data['account_id'] = null; // paksa null, biar aman
+        }
 
         // account optional, tapi kalau dipilih -> kurangi saldo (biar nyambung ke akun keuangan & dashboard)
         if (! empty($data['account_id'])) {
@@ -79,13 +89,16 @@ class SavingGoalDepositController extends Controller
             }
         }
 
-        DB::transaction(function () use ($data) {
-            SavingGoalDeposit::create($data);
-
-            if (! empty($data['account_id'])) {
-                Account::where('id', $data['account_id'])
-                    ->decrement('balance', (float) $data['amount']);
-            }
+        DB::transaction(function () use ($data, $uid, $saving_goal) {
+            SavingGoalDeposit::create([
+                'user_id' => $uid,
+                'saving_goal_id' => $saving_goal->id,
+                'amount' => (float) $data['amount'],
+                'date' => $data['date'],
+                'method' => $data['method'],
+                'note' => $data['note'] ?? null,
+                'account_' => $data['account_type'] ?? null,
+            ]);
         });
 
         return redirect()
