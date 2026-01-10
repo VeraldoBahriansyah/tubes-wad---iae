@@ -10,7 +10,9 @@ use App\Http\Controllers\PengeluaranController;
 use App\Http\Controllers\AuthWebController;
 use App\Http\Controllers\BudgetController;
 
-
+Route::get('/', function () {
+    return response()->json(['status' => 'ok']);
+});
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthWebController::class, 'showLogin'])->name('login');
