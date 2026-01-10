@@ -12,9 +12,9 @@
         <span class="opacity-60">›</span>
         <a href="{{ route('saving_goals.index') }}" class="text-slate-500 hover:text-slate-700">Target Tabungan</a>
         <span class="opacity-60">›</span>
-        <a href="{{ route('saving_goals.show', $goal) }}" class="text-slate-500 hover:text-slate-700">Detail</a>
+        <a href="{{ route('saving_goals.show', $goal) }}" class="text-slate-500 hover:text-slate-700">Detail Target Tabungan</a>
         <span class="opacity-60">›</span>
-        <span class="text-slate-500">Edit</span>
+        <span class="text-slate-500">Edit Target</span>
     </div>
 
     <div class="flex items-center gap-3 mt-2">
