@@ -135,7 +135,6 @@ class PemasukanController extends Controller
         ]);
 
         $data['user_id'] = $uid;
-<<<<<<< HEAD
     
         $created = DB::transaction(function () use ($data) {
             // 1) Simpan ke tabel Pemasukan
@@ -146,26 +145,6 @@ class PemasukanController extends Controller
                 ->increment('balance', (float)$data['nominal']);
     
             // 3) Simpan ke Transactions (FIXED: Pakai 'description', bukan 'note')
-=======
-
-        // pastikan account_id benar-benar milik user yang bersangkutan
-        abort_unless(
-            Account::where('id', $data['account_id'])
-                ->where('user_id', $uid)
-                ->exists(),
-            403
-        );
-
-        $created = DB::transaction(function () use ($data) {
-            // 1) simpan ke tabel pemasukans
-            $pemasukan = Pemasukan::create($data);
-
-            // 2) update saldo account (balance disimpan di tabel accounts)
-            Account::where('id', $data['account_id'])
-                ->increment('balance', (float) $data['nominal']);
-
-            // 3) simpan ke tabel transactions (log pemasukan)
->>>>>>> main
             Transaction::create([
                 'user_id'     => $data['user_id'],
                 'account_id'  => $data['account_id'],
@@ -175,11 +154,7 @@ class PemasukanController extends Controller
                 'description' => $data['catatan'] ?? $data['kategori'], // Ini kunci agar tidak "Tanpa Keterangan"
             ]);
 
-<<<<<<< HEAD
             return $pemasukan;
-=======
-            return $pemasukan->load('account');
->>>>>>> main
         });
 
         if ($request->expectsJson()) {
@@ -279,22 +254,12 @@ class PemasukanController extends Controller
             403
         );
 
-<<<<<<< HEAD
         DB::transaction(function () use ($pemasukan, $data, $oldNominal, $oldAccountId, $uid) {
             $pemasukan->update($data);
 
             // Reconcile Balance
             if ($oldAccountId === (int)$data['account_id']) {
                 $diff = (float)$data['nominal'] - $oldNominal;
-=======
-        $updated = DB::transaction(function () use ($pemasukan, $data, $oldNominal, $oldAccountId) {
-            // update data pemasukan
-            $pemasukan->update($data);
-
-            // sesuaikan saldo akun
-            if ($oldAccountId === (int) $data['account_id']) {
-                $diff = (float) $data['nominal'] - $oldNominal;
->>>>>>> main
                 Account::where('id', $oldAccountId)->increment('balance', $diff);
             } else {
                 // pindah akun: kurangi saldo akun lama, tambah ke akun baru

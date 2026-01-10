@@ -29,7 +29,6 @@ class Account extends Model
             return $this->hasMany(Transaction::class)->orderBy('date', 'desc')->orderBy('id', 'desc');
         }
 
-<<<<<<< HEAD
     public function latestIncome(): HasOne
         {
             // Cari ID tertinggi
@@ -44,33 +43,5 @@ public function latestExpense(): HasOne
         return $this->hasOne(Transaction::class)->ofMany(['id' => 'max'], function ($query) {
             $query->where('type', 'expense');
         });
-=======
-    /**
-     * Semua transaksi yang terkait dengan akun ini.
-     */
-    public function transactions(): HasMany
-    {
-        return $this->hasMany(Transaction::class);
-    }
-
-    /**
-     * Transaksi pemasukan terakhir untuk akun ini.
-     */
-    public function latestIncome(): HasOne
-    {
-        return $this->hasOne(Transaction::class)
-            ->ofMany('date', 'max')
-            ->where('type', 'income');
-    }
-
-    /**
-     * Transaksi pengeluaran terakhir untuk akun ini.
-     */
-    public function latestExpense(): HasOne
-    {
-        return $this->hasOne(Transaction::class)
-            ->ofMany('date', 'max')
-            ->where('type', 'expense');
->>>>>>> main
     }
 }

@@ -20,15 +20,7 @@ class PengeluaranController extends Controller
      */
     private function uid(): int
     {
-<<<<<<< HEAD
         return (int) (auth()->id() ?? 1);
-=======
-        if (! auth()->check()) {
-            abort(401); // Unauthorized
-        }
-
-        return (int) auth()->id();
->>>>>>> main
     }
 
     /**
@@ -66,13 +58,8 @@ class PengeluaranController extends Controller
         $items   = $query->get();
         $grouped = $items->groupBy(fn ($x) => $x->tanggal->format('Y-m-d'));
 
-<<<<<<< HEAD
         // Summary Calculations
         $now = Carbon::now();
-=======
-        // Summary bulan ini
-        $now        = Carbon::now();
->>>>>>> main
         $monthStart = $now->copy()->startOfMonth();
         $monthEnd   = $now->copy()->endOfMonth();
 
@@ -115,14 +102,8 @@ class PengeluaranController extends Controller
     {
         $uid = $this->uid();
 
-<<<<<<< HEAD
         // [Integration] Get Accounts list so user can select which account to deduct from
         $akunList = Account::where('user_id', $uid)->orderBy('name')->get();
-=======
-        $akunList = Account::where('user_id', $uid)
-            ->orderBy('name')
-            ->get();
->>>>>>> main
 
         $kategoriList = [
             'Makanan & Minuman', 'Transportasi', 'Tagihan & Utilitas',
@@ -131,19 +112,7 @@ class PengeluaranController extends Controller
 
         $metodeList = ['Tunai', 'Transfer', 'E-Wallet'];
 
-<<<<<<< HEAD
         return view('pengeluaran.create', compact('akunList','kategoriList','metodeList'));
-=======
-        // placeholder untuk integrasi Anggaran nanti
-        $budgetHint = null;
-
-        return view('pengeluaran.create', compact(
-            'akunList',
-            'kategoriList',
-            'metodeList',
-            'budgetHint'
-        ));
->>>>>>> main
     }
 
     /**
@@ -184,13 +153,8 @@ class PengeluaranController extends Controller
             Transaction::create([
                 'user_id'     => $data['user_id'],
                 'account_id'  => $data['account_id'],
-<<<<<<< HEAD
                 'type'        => 'expense', // Important: type must be 'expense'
                 'amount'      => (float)$data['nominal'],
-=======
-                'type'        => 'expense',
-                'amount'      => (float) $data['nominal'],
->>>>>>> main
                 'date'        => $data['tanggal'],
                 'description' => $data['catatan'] ?? $data['kategori'],
             ]);
@@ -290,27 +254,15 @@ class PengeluaranController extends Controller
         DB::transaction(function () use ($pengeluaran, $data, $oldNominal, $oldAccountId, $uid) {
             $pengeluaran->update($data);
 
-<<<<<<< HEAD
             // [INTEGRATION] Reconcile Balance (Adjust logic)
             if ($oldAccountId === (int)$data['account_id']) {
                 // If account is same, just adjust the difference
                 $diff = (float)$data['nominal'] - $oldNominal;
-=======
-            // reconcile balance
-            if ($oldAccountId === (int) $data['account_id']) {
-                $diff = (float) $data['nominal'] - $oldNominal;
-                // expense naik => balance turun; expense turun => balance naik
->>>>>>> main
                 Account::where('id', $oldAccountId)->decrement('balance', $diff);
             } else {
                 // If account changed: Refund old account, Deduct new account
                 Account::where('id', $oldAccountId)->increment('balance', $oldNominal);
-<<<<<<< HEAD
                 Account::where('id', (int)$data['account_id'])->decrement('balance', (float)$data['nominal']);
-=======
-                // kurangi akun baru
-                Account::where('id', (int) $data['account_id'])->decrement('balance', (float) $data['nominal']);
->>>>>>> main
             }
 
             // Log update (Optional: Create a new log for the correction)
@@ -338,7 +290,6 @@ class PengeluaranController extends Controller
         abort_if($pengeluaran->user_id !== $uid, 403);
 
         DB::transaction(function () use ($pengeluaran, $uid) {
-<<<<<<< HEAD
             // [INTEGRATION] Rollback Balance (Refund the money back to account)
             Account::where('id', $pengeluaran->account_id)
                 ->increment('balance', (float)$pengeluaran->nominal);
@@ -349,18 +300,6 @@ class PengeluaranController extends Controller
                 'account_id'  => (int)$pengeluaran->account_id,
                 'type'        => 'income', // 'income' here acts as a refund log
                 'amount'      => (float)$pengeluaran->nominal,
-=======
-            // rollback balance (hapus expense => balance balik naik)
-            Account::where('id', $pengeluaran->account_id)
-                ->increment('balance', (float) $pengeluaran->nominal);
-
-            // log delete (optional)
-            Transaction::create([
-                'user_id'     => $uid,
-                'account_id'  => (int) $pengeluaran->account_id,
-                'type'        => 'income', // rollback log
-                'amount'      => (float) $pengeluaran->nominal,
->>>>>>> main
                 'date'        => now()->toDateString(),
                 'description' => 'Rollback/Hapus: ' . ($pengeluaran->kategori ?? '-'),
             ]);
@@ -372,107 +311,4 @@ class PengeluaranController extends Controller
             ->route('pengeluaran.index')
             ->with('success', 'Pengeluaran berhasil dihapus.');
     }
-<<<<<<< HEAD
 }
-=======
-
-    /**
-     * Export pengeluaran ke PDF (menggunakan filter yang sama dengan index).
-     */
-    public function exportPdf(Request $request)
-    {
-        $uid = $this->uid();
-
-        $items   = $this->pengeluaranFilteredQuery($request, $uid)->get();
-        $grouped = $items->groupBy(fn ($x) => $x->tanggal->format('Y-m-d'));
-
-        $now        = Carbon::now();
-        $monthStart = $now->copy()->startOfMonth();
-        $monthEnd   = $now->copy()->endOfMonth();
-
-        $totalBulanIni = (float) Pengeluaran::where('user_id', $uid)
-            ->whereBetween('tanggal', [$monthStart, $monthEnd])
-            ->sum('nominal');
-
-        $pdf = Pdf::loadView('pengeluaran.export_pdf', [
-            'grouped'       => $grouped,
-            'totalBulanIni' => $totalBulanIni,
-            'generatedAt'   => $now,
-        ]);
-
-        $fileName = 'pengeluaran_' . $now->format('Ymd_His') . '.pdf';
-
-        return $pdf->download($fileName);
-    }
-
-    /**
-     * Export pengeluaran ke CSV (Excel-friendly) dengan filter.
-     */
-    public function exportExcel(Request $request): StreamedResponse
-    {
-        $uid = $this->uid();
-
-        $items = $this->pengeluaranFilteredQuery($request, $uid)->get();
-
-        $fileName = 'pengeluaran_' . now()->format('Ymd_His') . '.csv';
-
-        $headers = [
-            'Content-Type'        => 'text/csv; charset=UTF-8',
-            'Content-Disposition' => "attachment; filename=\"{$fileName}\"",
-        ];
-
-        return response()->streamDownload(function () use ($items) {
-            $handle = fopen('php://output', 'w');
-
-            // header kolom
-            fputcsv($handle, ['Tanggal', 'Kategori', 'Metode', 'Akun', 'Nominal', 'Catatan']);
-
-            foreach ($items as $row) {
-                fputcsv($handle, [
-                    $row->tanggal->format('Y-m-d'),
-                    $row->kategori,
-                    $row->metode,
-                    optional($row->account)->name,
-                    $row->nominal,
-                    $row->catatan,
-                ]);
-            }
-
-            fclose($handle);
-        }, $fileName, $headers);
-    }
-
-    /**
-     * Query helper untuk export (pakai filter yang sama dengan index).
-     */
-    private function pengeluaranFilteredQuery(Request $request, int $uid)
-    {
-        $q        = $request->get('q');
-        $kategori = $request->get('kategori');
-        $akun     = $request->get('akun');
-
-        $query = Pengeluaran::with('account')
-            ->where('user_id', $uid)
-            ->orderByDesc('tanggal')
-            ->orderByDesc('id');
-
-        if ($q) {
-            $query->where(function ($w) use ($q) {
-                $w->where('kategori', 'like', "%{$q}%")
-                    ->orWhere('catatan', 'like', "%{$q}%")
-                    ->orWhere('metode', 'like', "%{$q}%");
-            });
-        }
-
-        if ($kategori && $kategori !== 'all') {
-            $query->where('kategori', $kategori);
-        }
-
-        if ($akun && $akun !== 'all') {
-            $query->where('account_id', $akun);
-        }
-
-        return $query;
-    }
-}
->>>>>>> main
