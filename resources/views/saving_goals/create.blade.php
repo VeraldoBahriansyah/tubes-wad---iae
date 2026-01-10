@@ -19,32 +19,32 @@
     </div>
 </div>
 
-{{-- ✅ FORM + route harus sesuai route:list: saving_goals.store --}}
+{{-- FIX: Tambahkan mx-auto di sini agar ketengah --}}
 <form method="POST"
       action="{{ route('saving_goals.store') }}"
       enctype="multipart/form-data"
       class="w-full max-w-none">
     @csrf
 
-    <div class="bg-white border border-slate-200 rounded-[28px] overflow-hidden shadow-sm">
+    <div class="bg-white border border-slate-200 rounded-[28px] overflow-hidden shadow-sm hover:shadow-md transition duration-300">
         {{-- Header card --}}
-        <div class="px-8 py-6 border-b border-slate-200">
+        <div class="px-8 py-6 border-b border-slate-100 bg-slate-50/50">
             <div class="flex items-baseline gap-3">
-                <div class="text-4xl font-bold text-slate-900">Target</div>
+                <div class="text-3xl font-bold text-slate-900">Target</div>
                 <div class="text-slate-400 font-medium">Tabungan Bebas</div>
             </div>
         </div>
 
         {{-- Body --}}
-        <div class="px-8 py-7 space-y-6">
+        <div class="px-8 py-8 space-y-8">
 
             {{-- Informasi --}}
             <div class="text-xs text-slate-400">Informasi</div>
 
             {{-- Nama Target --}}
-            <div class="border-b border-slate-200 pb-3">
+            <div class="border-b border-slate-100 pb-4">
                 <div class="flex items-center justify-between gap-4">
-                    <div class="font-semibold text-slate-900">Nama Target</div>
+                    <div class="font-semibold text-slate-900 text-lg">Nama Target</div>
                     <input
                         type="text"
                         name="name"
@@ -57,9 +57,9 @@
             </div>
 
             {{-- Target Nominal --}}
-            <div class="border-b border-slate-200 pb-3">
+            <div class="border-b border-slate-100 pb-4">
                 <div class="flex items-center justify-between gap-4">
-                    <div class="font-semibold text-slate-900">Target Nominal</div>
+                    <div class="font-semibold text-slate-900 text-lg">Target Nominal (Rp)</div>
                     <input
                         type="number"
                         name="target_amount"
@@ -71,47 +71,39 @@
                 @error('target_amount') <div class="text-sm text-rose-600 mt-2">{{ $message }}</div> @enderror
             </div>
 
-            {{-- Tanggal --}}
-            <div class="text-xs text-slate-400">Tanggal</div>
-
-            {{-- Tanggal Mulai --}}
-            <div class="border-b border-slate-200 pb-3">
-                <div class="flex items-center justify-between gap-4">
-                    <div>
-                        <div class="font-semibold text-slate-900">Tanggal Mulai</div>
-                        <div class="text-xs text-slate-400">dd/mm/yyyy</div>
-                    </div>
-
-                    <div class="flex items-center gap-3">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                {{-- Tanggal Mulai --}}
+                <div class="border-b border-slate-100 pb-3">
+                    <div class="flex items-center justify-between gap-4">
+                        <div>
+                            <div class="font-semibold text-slate-900">Tanggal Mulai</div>
+                        </div>
                         <input
                             type="date"
                             name="start_date"
                             value="{{ old('start_date') }}"
                             class="text-right bg-transparent outline-none text-slate-600"
                         />
-                        <i class="ph ph-calendar text-slate-500"></i>
                     </div>
+                    @error('tanggal_mulai') <div class="text-sm text-rose-600 mt-2">{{ $message }}</div> @enderror
                 </div>
                 @error('start_date') <div class="text-sm text-rose-600 mt-2">{{ $message }}</div> @enderror
             </div>
 
-            {{-- Tanggal Selesai --}}
-            <div class="border-b border-slate-200 pb-3">
-                <div class="flex items-center justify-between gap-4">
-                    <div>
-                        <div class="font-semibold text-slate-900">Tanggal Selesai</div>
-                        <div class="text-xs text-slate-400">dd/mm/yyyy</div>
-                    </div>
-
-                    <div class="flex items-center gap-3">
+                {{-- Tanggal Selesai --}}
+                <div class="border-b border-slate-100 pb-3">
+                    <div class="flex items-center justify-between gap-4">
+                        <div>
+                            <div class="font-semibold text-slate-900">Tanggal Selesai</div>
+                        </div>
                         <input
                             type="date"
                             name="end_date"
                             value="{{ old('end_date') }}"
                             class="text-right bg-transparent outline-none text-slate-600"
                         />
-                        <i class="ph ph-calendar text-slate-500"></i>
                     </div>
+                    @error('tanggal_selesai') <div class="text-sm text-rose-600 mt-2">{{ $message }}</div> @enderror
                 </div>
                 @error('end_date') <div class="text-sm text-rose-600 mt-2">{{ $message }}</div> @enderror
             </div>
@@ -132,8 +124,7 @@
 
             {{-- Catatan --}}
             <div>
-                <div class="text-3xl font-bold text-slate-900 mb-3">Catatan</div>
-
+                <div class="text-xl font-bold text-slate-900 mb-3">Catatan</div>
                 <div class="relative">
                     <textarea
                         id="sgNote"
@@ -145,7 +136,7 @@
                                focus:ring-2 focus:ring-emerald-200"
                     >{{ old('note') }}</textarea>
 
-                    <div class="absolute right-4 bottom-3 text-sm text-slate-500">
+                    <div class="absolute right-4 bottom-3 text-xs text-slate-400">
                         <span id="sgCatLen">0</span>/30
                     </div>
                 </div>
@@ -156,11 +147,10 @@
         </div>
     </div>
 
-    {{-- ✅ tombol submit harus di dalam form --}}
     <button type="submit"
             class="mt-6 w-full h-[64px] rounded-2xl bg-emerald-700 text-white text-xl font-bold
-                   shadow hover:bg-emerald-800 transition">
-        Submit
+                   shadow-lg shadow-emerald-700/20 hover:bg-emerald-800 hover:-translate-y-1 transition transform">
+        Simpan Target
     </button>
 </form>
 
@@ -173,8 +163,10 @@
     function updateLen(){
         catLen.textContent = (cat.value || '').trim().length;
     }
-    updateLen();
-    cat.addEventListener('input', updateLen);
+    if(cat){
+        updateLen();
+        cat.addEventListener('input', updateLen);
+    }
 
     // preview foto + hide plus icon
     const createFileInput = document.getElementById('createFotoInput');
@@ -189,34 +181,32 @@
         });
     }
 
-    input.addEventListener('change', function(){
-        const file = this.files && this.files[0];
+    if(input){
+        input.addEventListener('change', function(){
+            const file = this.files && this.files[0];
 
-        if(!file){
-            preview.src = "";
-            preview.classList.add('hidden');
-            plus.classList.remove('hidden');
-            return;
-        }
+            if(!file){
+                preview.src = "";
+                preview.classList.add('hidden');
+                plus.classList.remove('hidden');
+                return;
+            }
 
-        // validasi ringan (opsional)
-        if(!file.type.startsWith('image/')){
-            alert('File harus berupa gambar.');
-            this.value = "";
-            preview.src = "";
-            preview.classList.add('hidden');
-            plus.classList.remove('hidden');
-            return;
-        }
+            if(!file.type.startsWith('image/')){
+                alert('File harus berupa gambar.');
+                this.value = "";
+                return;
+            }
 
-        const reader = new FileReader();
-        reader.onload = (e) => {
-            preview.src = e.target.result;
-            preview.classList.remove('hidden');
-            plus.classList.add('hidden');
-        };
-        reader.readAsDataURL(file);
-    });
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                preview.src = e.target.result;
+                preview.classList.remove('hidden');
+                plus.classList.add('hidden');
+            };
+            reader.readAsDataURL(file);
+        });
+    }
 </script>
 @endpush
 @endsection

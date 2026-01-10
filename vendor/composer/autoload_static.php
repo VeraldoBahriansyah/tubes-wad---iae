@@ -547,6 +547,7 @@ class ComposerStaticInit8f387a0734f3bf879214e4aa2fca6e2f
         'App\\Http\\Controllers\\AuthWebController' => __DIR__ . '/../..' . '/app/Http/Controllers/AuthWebController.php',
         'App\\Http\\Controllers\\BudgetController' => __DIR__ . '/../..' . '/app/Http/Controllers/BudgetController.php',
         'App\\Http\\Controllers\\Controller' => __DIR__ . '/../..' . '/app/Http/Controllers/Controller.php',
+        'App\\Http\\Controllers\\DashboardController' => __DIR__ . '/../..' . '/app/Http/Controllers/DashboardController.php',
         'App\\Http\\Controllers\\PemasukanController' => __DIR__ . '/../..' . '/app/Http/Controllers/PemasukanController.php',
         'App\\Http\\Controllers\\PengeluaranController' => __DIR__ . '/../..' . '/app/Http/Controllers/PengeluaranController.php',
         'App\\Http\\Controllers\\SavingGoalController' => __DIR__ . '/../..' . '/app/Http/Controllers/SavingGoalController.php',

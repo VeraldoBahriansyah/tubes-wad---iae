@@ -80,7 +80,7 @@
                         <div class="text-4xl font-extrabold text-emerald-600">
                             {{ $rupiah($g->target_amount) }}
                         </div>
-                        <div class="text-sm text-slate-500 font-semibold">IDR</div>
+                        <div class="text-xs sm:text-sm text-slate-500 font-semibold">IDR</div>
                     </div>
 
                     {{-- Periode Tanggal --}}

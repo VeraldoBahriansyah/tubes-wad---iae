@@ -17,6 +17,7 @@ return array(
     'App\\Http\\Controllers\\AuthWebController' => $baseDir . '/app/Http/Controllers/AuthWebController.php',
     'App\\Http\\Controllers\\BudgetController' => $baseDir . '/app/Http/Controllers/BudgetController.php',
     'App\\Http\\Controllers\\Controller' => $baseDir . '/app/Http/Controllers/Controller.php',
+    'App\\Http\\Controllers\\DashboardController' => $baseDir . '/app/Http/Controllers/DashboardController.php',
     'App\\Http\\Controllers\\PemasukanController' => $baseDir . '/app/Http/Controllers/PemasukanController.php',
     'App\\Http\\Controllers\\PengeluaranController' => $baseDir . '/app/Http/Controllers/PengeluaranController.php',
     'App\\Http\\Controllers\\SavingGoalController' => $baseDir . '/app/Http/Controllers/SavingGoalController.php',

@@ -12,13 +12,13 @@
         <span class="opacity-60">›</span>
         <a href="{{ route('saving_goals.index') }}" class="text-slate-500 hover:text-slate-700">Target Tabungan</a>
         <span class="opacity-60">›</span>
-        <a href="{{ route('saving_goals.show', $goal) }}" class="text-slate-500 hover:text-slate-700">Detail Target Tabungan</a>
+        <a href="{{ route('saving_goals.show', $goal) }}" class="text-slate-500 hover:text-slate-700">Detail</a>
         <span class="opacity-60">›</span>
-        <span class="text-slate-500">Edit Target</span>
+        <span class="text-slate-500">Edit</span>
     </div>
 
     <div class="flex items-center gap-3 mt-2">
-        <a href="{{ route('saving_goals.show', $goal) }}" class="text-slate-700 hover:text-slate-900">
+        <a href="{{ route('saving_goals.show', $goal) }}" class="text-slate-700 hover:text-slate-900 transition">
             <i class="ph ph-arrow-left text-xl"></i>
         </a>
         <h1 class="text-3xl font-bold text-slate-900">Edit Target</h1>
@@ -97,6 +97,7 @@
                            value="{{ old('tanggal_mulai', $goal->start_date?->format('Y-m-d')) }}"
                            class="bg-transparent text-right outline-none text-slate-900">
                 </div>
+                @error('nama') <p class="text-rose-600 text-sm text-right">{{ $message }}</p> @enderror
 
                 {{-- Tanggal Selesai --}}
                 <div class="flex items-center justify-between border-b border-slate-300 pb-3">
@@ -125,7 +126,7 @@
                     @error('foto') <div class="text-sm text-rose-600 mt-1">{{ $message }}</div> @enderror
                 </div>
 
-                {{-- Catatan --}}
+                {{-- 3. Catatan (FIX: name="catatan") --}}
                 <div class="mt-4">
                     <div class="text-3xl font-extrabold text-slate-900">Catatan</div>
                     <div class="mt-3 relative">
@@ -140,6 +141,7 @@
                     </div>
                     @error('catatan') <div class="text-sm text-rose-600 mt-1">{{ $message }}</div> @enderror
                 </div>
+                @error('catatan') <p class="text-rose-600 text-sm">{{ $message }}</p> @enderror
 
                 {{-- Tombol Simpan --}}
                 <button type="submit" class="mt-6 w-full h-[64px] rounded-2xl bg-emerald-700 text-white font-extrabold text-xl shadow hover:bg-emerald-800 flex items-center justify-center gap-2 transition">

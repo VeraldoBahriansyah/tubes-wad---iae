@@ -93,13 +93,8 @@ class PemasukanController extends Controller
         $grouped = $items->groupBy(fn ($x) => $x->tanggal->format('Y-m-d'));
 
         return view('pemasukan.index', compact(
-            'grouped',
-            'akunList',
-            'kategoriList',
-            'totalBulanIni',
-            'jumlahTransaksi',
-            'rataHarian',
-            'kategoriTertinggi'
+            'grouped', 'akunList', 'kategoriList',
+            'totalBulanIni', 'jumlahTransaksi', 'rataHarian', 'kategoriTertinggi'
         ));
     }
 
@@ -115,12 +110,7 @@ class PemasukanController extends Controller
             ->get();
 
         $kategoriList = [
-            'Makanan & Minuman',
-            'Tagihan & Utilitas',
-            'Gaji',
-            'Bonus',
-            'Hadiah',
-            'Lainnya',
+            'Gaji', 'Bonus', 'Hadiah', 'Investasi', 'Penjualan', 'Lainnya',
         ];
 
         $metodeList = ['Tunai', 'Transfer', 'E-Wallet'];
@@ -145,36 +135,26 @@ class PemasukanController extends Controller
         ]);
 
         $data['user_id'] = $uid;
-
-        // pastikan account_id benar-benar milik user yang bersangkutan
-        abort_unless(
-            Account::where('id', $data['account_id'])
-                ->where('user_id', $uid)
-                ->exists(),
-            403
-        );
-
+    
         $created = DB::transaction(function () use ($data) {
-            // 1) simpan ke tabel pemasukans
+            // 1) Simpan ke tabel Pemasukan
             $pemasukan = Pemasukan::create($data);
-
-            // 2) update saldo account (balance disimpan di tabel accounts)
+    
+            // 2) Update saldo Account
             Account::where('id', $data['account_id'])
-                ->increment('balance', (float) $data['nominal']);
-
-            // 3) simpan ke tabel transactions (log pemasukan)
+                ->increment('balance', (float)$data['nominal']);
+    
+            // 3) Simpan ke Transactions (FIXED: Pakai 'description', bukan 'note')
             Transaction::create([
-                'user_id'    => $data['user_id'],
-                'account_id' => $data['account_id'],
-                'type'       => 'income',
-                'amount'     => (float) $data['nominal'],
-                'date'       => $data['tanggal'],
-                'note'       => $data['catatan'] ?? null,
-                'category'   => $data['kategori'] ?? null,
-                'method'     => $data['metode'] ?? null,
+                'user_id'     => $data['user_id'],
+                'account_id'  => $data['account_id'],
+                'type'        => 'income',
+                'amount'      => (float)$data['nominal'],
+                'date'        => $data['tanggal'],
+                'description' => $data['catatan'] ?? $data['kategori'], // Ini kunci agar tidak "Tanpa Keterangan"
             ]);
 
-            return $pemasukan->load('account');
+            return $pemasukan;
         });
 
         if ($request->expectsJson()) {
@@ -235,15 +215,7 @@ class PemasukanController extends Controller
             ->orderBy('name')
             ->get();
 
-        $kategoriList = [
-            'Makanan & Minuman',
-            'Tagihan & Utilitas',
-            'Gaji',
-            'Bonus',
-            'Hadiah',
-            'Lainnya',
-        ];
-
+        $kategoriList = ['Gaji', 'Bonus', 'Hadiah', 'Investasi', 'Penjualan', 'Lainnya'];
         $metodeList = ['Tunai', 'Transfer', 'E-Wallet'];
 
         return view('pemasukan.edit', compact(
@@ -282,13 +254,12 @@ class PemasukanController extends Controller
             403
         );
 
-        $updated = DB::transaction(function () use ($pemasukan, $data, $oldNominal, $oldAccountId) {
-            // update data pemasukan
+        DB::transaction(function () use ($pemasukan, $data, $oldNominal, $oldAccountId, $uid) {
             $pemasukan->update($data);
 
-            // sesuaikan saldo akun
-            if ($oldAccountId === (int) $data['account_id']) {
-                $diff = (float) $data['nominal'] - $oldNominal;
+            // Reconcile Balance
+            if ($oldAccountId === (int)$data['account_id']) {
+                $diff = (float)$data['nominal'] - $oldNominal;
                 Account::where('id', $oldAccountId)->increment('balance', $diff);
             } else {
                 // pindah akun: kurangi saldo akun lama, tambah ke akun baru
@@ -296,7 +267,15 @@ class PemasukanController extends Controller
                 Account::where('id', (int) $data['account_id'])->increment('balance', (float) $data['nominal']);
             }
 
-            return $pemasukan->fresh()->load('account');
+            // Log update di Transaction (Opsional: Agar history tercatat ada perubahan)
+            Transaction::create([
+                'user_id'     => $uid,
+                'account_id'  => (int)$data['account_id'],
+                'type'        => 'income',
+                'amount'      => (float)$data['nominal'],
+                'date'        => $data['tanggal'],
+                'description' => 'Edit: ' . ($data['catatan'] ?? $data['kategori']),
+            ]);
         });
 
         if ($request->expectsJson()) {
@@ -320,9 +299,19 @@ class PemasukanController extends Controller
         $uid = $this->uid();
         abort_if($pemasukan->user_id !== $uid, 403);
 
-        DB::transaction(function () use ($pemasukan) {
-            Account::where('id', $pemasukan->account_id)
-                ->decrement('balance', (float) $pemasukan->nominal);
+        DB::transaction(function () use ($pemasukan, $uid) {
+            // Kembalikan saldo (Kurangi karena ini pemasukan yang dihapus)
+            Account::where('id', $pemasukan->account_id)->decrement('balance', (float)$pemasukan->nominal);
+            
+            // Log penghapusan di Transaction (Opsional)
+            Transaction::create([
+                'user_id'     => $uid,
+                'account_id'  => (int)$pemasukan->account_id,
+                'type'        => 'expense', // Expense semu untuk mencatat pengurangan saldo
+                'amount'      => (float)$pemasukan->nominal,
+                'date'        => now()->toDateString(),
+                'description' => 'Rollback/Hapus: ' . ($pemasukan->kategori ?? 'Pemasukan'),
+            ]);
 
             $pemasukan->delete();
         });

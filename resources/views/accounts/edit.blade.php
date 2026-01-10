@@ -24,10 +24,35 @@
                         <option value="Tunai" {{ $account->type == 'Tunai' ? 'selected' : '' }}>Tunai</option>
                     </select>
                 </div>
-                <div>
-                    <label class="block text-sm font-semibold text-gray-700 mb-2">Nama Akun</label>
-                    <input type="text" name="name" value="{{ $account->name }}" class="w-full bg-gray-100 border-none rounded-lg px-4 py-3">
-                </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">Nama Akun / Bank</label>
+                        <select name="name" class="w-full bg-gray-100 border-none rounded-lg px-4 py-3 text-gray-700 focus:ring-2 focus:ring-emerald-500" required>
+                            
+                            {{-- Umum --}}
+                            <optgroup label="Umum">
+                                <option value="Tunai" {{ $account->name == 'Tunai' ? 'selected' : '' }}>Tunai / Cash</option>
+                                <option value="Lainnya" {{ $account->name == 'Lainnya' ? 'selected' : '' }}>Lainnya</option>
+                            </optgroup>
+
+                            {{-- E-Wallets --}}
+                            <optgroup label="E-Wallet">
+                                @foreach($ewallets as $wallet)
+                                    <option value="{{ $wallet['name'] }}" {{ $account->name == $wallet['name'] ? 'selected' : '' }}>
+                                        {{ $wallet['name'] }}
+                                    </option>
+                                @endforeach
+                            </optgroup>
+
+                            {{-- Banks --}}
+                            <optgroup label="Bank">
+                                @foreach($banks as $bank)
+                                    <option value="{{ $bank['name'] }}" {{ $account->name == $bank['name'] ? 'selected' : '' }}>
+                                        {{ $bank['name'] }}
+                                    </option>
+                                @endforeach
+                            </optgroup>
+                        </select>
+                    </div>
             </div>
 
             <div class="mb-6">

@@ -41,7 +41,7 @@
         <option value="{{ $opt }}" @selected($opt === $ym)>{{ $label }}</option>
       @endforeach
     </select>
-    <button class="h-11 px-5 rounded-xl bg-gray-100 border border-gray-200 font-semibold hover:bg-gray-50">
+    <button class="h-11 px-5 rounded-xl bg-emerald-600 border border-emerald-800 font-semibold hover:bg-emerald-200 text-white">
       Terapkan
     </button>
   </div>
@@ -69,13 +69,23 @@
 <div class="max-w-5xl space-y-6">
   @forelse($cards as $c)
     <div class="bg-white border border-gray-300 rounded-2xl p-6 shadow-sm relative">
-      {{-- trash --}}
-      <button type="button"
-        class="absolute right-5 top-5 text-red-500 hover:text-red-600"
-        onclick="openDeleteModal({{ $c->id }}, @js($c->category))"
-        title="Hapus">
-        <i class="ph ph-trash text-xl"></i>
-      </button>
+      {{-- ACTION BUTTONS (Edit & Delete) --}}
+<div class="absolute right-5 top-5 flex items-center gap-2">
+  {{-- Tombol Edit --}}
+  <a href="{{ route('budgets.edit', $c->id) }}"
+     class="text-blue-500 hover:text-blue-600 transition"
+     title="Edit">
+    <i class="ph ph-pencil-simple text-xl"></i>
+  </a>
+
+  {{-- Tombol Hapus (Yang sudah ada sebelumnya) --}}
+  <button type="button"
+    class="text-red-500 hover:text-red-600 transition"
+    onclick="openDeleteModal({{ $c->id }}, @js($c->category))"
+    title="Hapus">
+    <i class="ph ph-trash text-xl"></i>
+  </button>
+</div>
 
       <div class="font-semibold text-gray-900">{{ $c->category }}</div>
       <div class="text-xs text-gray-400 mt-1">Periode : {{ $periodLabel }}</div>

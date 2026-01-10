@@ -24,32 +24,24 @@ class Account extends Model
         'balance',
         'description',
     ];
+    public function transactions()
+        {
+            return $this->hasMany(Transaction::class)->orderBy('date', 'desc')->orderBy('id', 'desc');
+        }
 
-    /**
-     * Semua transaksi yang terkait dengan akun ini.
-     */
-    public function transactions(): HasMany
-    {
-        return $this->hasMany(Transaction::class);
-    }
-
-    /**
-     * Transaksi pemasukan terakhir untuk akun ini.
-     */
     public function latestIncome(): HasOne
-    {
-        return $this->hasOne(Transaction::class)
-            ->ofMany('date', 'max')
-            ->where('type', 'income');
-    }
+        {
+            // Cari ID tertinggi
+            return $this->hasOne(Transaction::class)->ofMany(['id' => 'max'], function ($query) {
+                $query->where('type', 'income');
+            });
+        }
 
-    /**
-     * Transaksi pengeluaran terakhir untuk akun ini.
-     */
-    public function latestExpense(): HasOne
+public function latestExpense(): HasOne
     {
-        return $this->hasOne(Transaction::class)
-            ->ofMany('date', 'max')
-            ->where('type', 'expense');
+        // Cari ID tertinggi
+        return $this->hasOne(Transaction::class)->ofMany(['id' => 'max'], function ($query) {
+            $query->where('type', 'expense');
+        });
     }
 }

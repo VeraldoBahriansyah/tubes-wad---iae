@@ -28,12 +28,34 @@
                             <option value="E-Wallet">E-Wallet</option>
                             <option value="Tunai">Tunai</option>
                         </select>
+                        
                     </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">Nama Akun / Bank</label>
+                            <select name="name" class="w-full bg-gray-100 border-none rounded-lg px-4 py-3 text-gray-700 focus:ring-2 focus:ring-emerald-500" required>
+                                <option value="" disabled selected>-- Pilih Nama Bank / E-Wallet --</option>
+                                
+                                {{-- Option 1: Cash / Tunai --}}
+                                <optgroup label="Umum">
+                                    <option value="Tunai">Tunai / Cash</option>
+                                    <option value="Lainnya">Lainnya</option>
+                                </optgroup>
 
-                    <div>
-                        <label class="block text-sm font-semibold text-gray-700 mb-2">Nama Akun</label>
-                        <input type="text" name="name" placeholder="Nama Akun Anda" class="w-full bg-gray-100 border-none rounded-lg px-4 py-3 text-gray-700 focus:ring-2 focus:ring-emerald-500">
-                    </div>
+                                {{-- Option 2: E-Wallets (From your Controller Manual List) --}}
+                                <optgroup label="E-Wallet">
+                                    @foreach($ewallets as $wallet)
+                                        <option value="{{ $wallet['name'] }}">{{ $wallet['name'] }}</option>
+                                    @endforeach
+                                </optgroup>
+
+                                {{-- Option 3: Banks (From your Controller API) --}}
+                                <optgroup label="Bank">
+                                    @foreach($banks as $bank)
+                                        <option value="{{ $bank['name'] }}">{{ $bank['name'] }}</option>
+                                    @endforeach
+                                </optgroup>
+                            </select>
+                        </div>
                 </div>
 
                 <div class="mb-6">

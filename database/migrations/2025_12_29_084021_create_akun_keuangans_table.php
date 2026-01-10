@@ -14,8 +14,8 @@ return new class extends Migration
         Schema::create('akun_keuangans', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
-            $table->string('nama');               // Dompet, BCA, dll
-            $table->string('tipe')->nullable();   // Cash, Bank, dll
+            $table->string('nama');               
+            $table->string('tipe')->nullable();  
             $table->bigInteger('saldo')->default(0);
             $table->timestamps();
             $table->bigInteger('saldo_awal')->default(0);
